@@ -1,0 +1,3177 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>健康セルフチェック（視力・聴力・色覚・認知機能）</title>
+  <style>
+    :root {
+      --bg-color: #f0f4f8;
+      --surface-color: #ffffff;
+      --text-color: #111827;
+      --muted-color: #374151;
+      --border-color: #94a3b8;
+      --primary: #0f52ba;
+      --primary-hover: #0a3d8f;
+      --danger: #c62828;
+      --success: #1b7a37;
+      --warning-bg: #fff9db;
+      --warning-border: #e6a800;
+      --right-ear: #d32f2f;
+      --left-ear: #1565c0;
+      --screen-dim: 0;
+      --base-font: 19px;
+    }
+
+    body.text-xl {
+      --base-font: 23px;
+    }
+
+    body.mode-hearing-active {
+      --bg-color: #0f172a;
+      --surface-color: #1e293b;
+      --text-color: #f8fafc;
+      --muted-color: #cbd5e1;
+      --border-color: #475569;
+    }
+
+    body.mode-vision-active,
+    body.mode-color-active {
+      --bg-color: #ffffff;
+      --surface-color: #ffffff;
+      --text-color: #000000;
+      --muted-color: #222222;
+      --border-color: #555555;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-size: var(--base-font);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "BIZ UDPGothic", "Yu Gothic", "Meiryo", sans-serif;
+      transition: background-color 0.35s ease, color 0.35s ease;
+      touch-action: manipulation;
+      line-height: 1.6;
+    }
+
+    #brightness-overlay {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      opacity: var(--screen-dim);
+      pointer-events: none;
+      z-index: 9999;
+      transition: opacity 0.3s ease;
+    }
+
+    header {
+      background: var(--surface-color);
+      border-bottom: 2px solid var(--border-color);
+      padding: 12px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .app-title {
+      font-size: 1.18rem;
+      font-weight: 900;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      background: var(--bg-color);
+      border: 2px solid var(--border-color);
+      padding: 8px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      color: var(--text-color);
+      min-height: 44px;
+    }
+
+    .pill-btn.active-toggle {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .brightness-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--success);
+      flex-shrink: 0;
+    }
+
+    /* 6タブ（モバイル2×3 / PC・タブレット3×2 で特大文字でも見やすい） */
+    .nav-tabs {
+      max-width: 980px;
+      margin: 14px auto 0;
+      padding: 0 12px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 700px) {
+      .nav-tabs {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .tab-btn {
+      padding: 12px 10px;
+      font-size: 0.96rem;
+      font-weight: 900;
+      border: 3px solid var(--border-color);
+      background: var(--surface-color);
+      color: var(--text-color);
+      border-radius: 14px;
+      cursor: pointer;
+      min-height: 58px;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+    }
+
+    .tab-btn.active {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(15, 82, 186, 0.28);
+    }
+
+    main {
+      max-width: 980px;
+      margin: 16px auto 36px;
+      padding: 0 12px;
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--surface-color);
+      border: 2px solid var(--border-color);
+      border-radius: 16px;
+      padding: 22px 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 1.2rem;
+      font-weight: 900;
+      border-left: 6px solid var(--primary);
+      padding-left: 12px;
+      line-height: 1.35;
+    }
+
+    h3 {
+      margin: 18px 0 10px;
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    p {
+      margin: 0 0 12px;
+      font-size: 0.96rem;
+    }
+
+    .muted {
+      color: var(--muted-color);
+      font-size: 0.88rem;
+    }
+
+    .notice-box {
+      background: var(--warning-bg);
+      border: 2px solid var(--warning-border);
+      color: #423000;
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 0.91rem;
+      font-weight: 600;
+      line-height: 1.6;
+      margin-bottom: 18px;
+    }
+
+    body.mode-hearing-active .notice-box {
+      background: #2b2410;
+      border-color: #ca9a04;
+      color: #fef08a;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 20px;
+      font-size: 0.98rem;
+      font-weight: 900;
+      border-radius: 14px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s, background-color 0.2s;
+      min-height: 58px;
+      line-height: 1.3;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-block { width: 100%; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-outline { background: var(--surface-color); border: 3px solid var(--border-color); color: var(--text-color); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    label {
+      font-size: 0.94rem;
+      font-weight: 900;
+    }
+
+    select {
+      width: 100%;
+      padding: 13px 12px;
+      border-radius: 12px;
+      border: 2px solid var(--border-color);
+      background: var(--bg-color);
+      color: var(--text-color);
+      font-size: 0.96rem;
+      font-weight: 700;
+      min-height: 56px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 36px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .diff-badge {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 900;
+    }
+    .diff-better { background: #dcfce7; color: #14532d; border: 2px solid #22c55e; }
+    .diff-worse { background: #fee2e2; color: #7f1d1d; border: 2px solid #ef4444; }
+    .diff-same { background: #e2e8f0; color: #1e293b; border: 2px solid #94a3b8; }
+
+    .grayscale-bar {
+      display: grid;
+      grid-template-columns: repeat(11, 1fr);
+      height: 54px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid var(--border-color);
+      margin: 12px 0;
+    }
+
+    .grayscale-step {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 900;
+    }
+
+    .card-cal-stage {
+      background: var(--bg-color);
+      border: 2px dashed var(--border-color);
+      border-radius: 14px;
+      padding: 20px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: auto;
+    }
+
+    #ref-card-box {
+      background: linear-gradient(135deg, #0f52ba, #2563eb);
+      color: #fff;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      user-select: none;
+      border: 3px solid #082f6e;
+      flex-shrink: 0;
+    }
+
+    .vision-stage {
+      background: #ffffff;
+      color: #000000;
+      border: 3px solid #111;
+      border-radius: 16px;
+      min-height: 270px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      margin: 14px 0;
+    }
+
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      font-size: 0.94rem;
+      font-weight: 900;
+      margin-bottom: 12px;
+      padding: 10px 14px;
+      background: var(--bg-color);
+      border-radius: 12px;
+      border: 2px solid var(--border-color);
+    }
+
+    .landolt-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 180px;
+      width: 100%;
+    }
+
+    .dir-pad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      max-width: 420px;
+      margin: 16px auto 0;
+    }
+
+    .dir-btn {
+      min-height: 82px;
+      padding: 8px 4px;
+      border-radius: 16px;
+      border: 3px solid var(--primary);
+      background: var(--surface-color);
+      color: var(--text-color);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      box-shadow: 0 3px 0 rgba(15, 82, 186, 0.2);
+    }
+
+    .dir-btn .arrow-sym { font-size: 1.8rem; line-height: 1; font-weight: 900; }
+    .dir-btn .dir-text { font-size: 0.78rem; font-weight: 900; }
+    .dir-btn:active { background: var(--primary); color: #fff; transform: scale(0.96); }
+    .dir-btn.center-btn { border-color: var(--border-color); background: #e2e8f0; color: #111827; font-size: 0.86rem; font-weight: 900; }
+    .dir-btn.hidden-dir { visibility: hidden; pointer-events: none; }
+
+    /* 聴力検査 */
+    .ear-badge { display: inline-block; padding: 6px 16px; border-radius: 999px; font-weight: 900; font-size: 0.94rem; color: #fff; }
+    .ear-right { background: var(--right-ear); }
+    .ear-left { background: var(--left-ear); }
+
+    .hearing-test-box { text-align: center; padding: 18px 8px; }
+
+    .big-hear-btn {
+      width: 100%;
+      max-width: 480px;
+      min-height: 160px;
+      border-radius: 24px;
+      font-size: 1.65rem;
+      font-weight: 900;
+      background: #16a34a;
+      color: #fff;
+      border: 4px solid #86efac;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(22, 163, 74, 0.45);
+      margin: 18px auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .big-hear-btn:active, .big-hear-btn.pressed-flash { transform: scale(0.96); background: #15803d; }
+    .big-hear-btn.pulse { animation: softPulse 1.6s infinite; }
+
+    @keyframes softPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); }
+      50% { box-shadow: 0 0 0 16px rgba(34, 197, 94, 0); }
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 14px;
+      background: var(--border-color);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 12px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: #22c55e;
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .canvas-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 12px;
+      border: 2px solid var(--border-color);
+      margin-top: 12px;
+      text-align: center;
+    }
+
+    canvas.responsive-canvas {
+      display: block;
+      margin: 0 auto;
+      max-width: 100%;
+      height: auto;
+    }
+
+    .overlay-toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-color);
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--border-color);
+      margin: 12px 0;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .overlay-toggle-row input[type="checkbox"] { width: 24px; height: 24px; accent-color: var(--primary); cursor: pointer; }
+
+    .freq-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+      gap: 10px;
+      margin: 10px 0;
+    }
+
+    .chip-btn {
+      padding: 12px 8px;
+      min-height: 54px;
+      border-radius: 12px;
+      border: 2px solid var(--border-color);
+      background: var(--bg-color);
+      color: var(--text-color);
+      font-size: 0.9rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .chip-btn.selected {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* 色覚チェック専用 */
+    .plate-stage {
+      background: #ffffff;
+      border: 3px solid #333;
+      border-radius: 16px;
+      padding: 18px 10px;
+      text-align: center;
+      margin: 12px 0;
+    }
+
+    #color-plate-canvas {
+      max-width: 340px;
+      width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      max-width: 520px;
+      margin: 14px auto 0;
+    }
+
+    .choice-btn {
+      min-height: 68px;
+      font-size: 1.35rem;
+      font-weight: 900;
+      border: 3px solid var(--primary);
+      background: var(--surface-color);
+      color: var(--text-color);
+      border-radius: 14px;
+      cursor: pointer;
+      padding: 10px;
+    }
+    .choice-btn:active { background: var(--primary); color: #fff; transform: scale(0.97); }
+    .choice-btn.unknown-btn { grid-column: 1 / -1; border-color: var(--border-color); background: #e2e8f0; color: #111827; font-size: 1rem; }
+
+    /* D-15色相配列テスト */
+    .d15-slots {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+      gap: 8px;
+      margin: 12px 0;
+      padding: 12px;
+      background: #e5e7eb;
+      border-radius: 14px;
+      border: 2px solid #9ca3af;
+    }
+
+    .d15-cap {
+      height: 64px;
+      border-radius: 12px;
+      border: 3px solid #374151;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.78rem;
+      cursor: pointer;
+      user-select: none;
+      color: #111;
+      position: relative;
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,0.4);
+    }
+
+    .d15-cap.anchor {
+      border: 4px solid #000;
+      cursor: default;
+    }
+
+    .d15-cap.empty-slot {
+      background: #f3f4f6;
+      border: 2px dashed #6b7280;
+      color: #4b5563;
+      cursor: default;
+      box-shadow: none;
+    }
+
+    .d15-pool {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+      padding: 14px;
+      background: #ffffff;
+      border-radius: 14px;
+      border: 2px solid #6b7280;
+    }
+
+    /* 認知機能テスト専用 */
+    .cog-prompt-box {
+      background: var(--bg-color);
+      border: 3px solid var(--primary);
+      border-radius: 16px;
+      padding: 20px 16px;
+      text-align: center;
+      margin: 14px 0;
+    }
+
+    .word-cards-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .word-card {
+      background: #fff;
+      color: #111827;
+      border: 4px solid var(--primary);
+      border-radius: 16px;
+      padding: 22px 12px;
+      font-size: 1.5rem;
+      font-weight: 900;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    }
+
+    .word-pick-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .word-pick-btn {
+      min-height: 68px;
+      font-size: 1.05rem;
+      font-weight: 900;
+      border: 3px solid var(--border-color);
+      background: var(--surface-color);
+      color: var(--text-color);
+      border-radius: 14px;
+      cursor: pointer;
+      padding: 8px 6px;
+    }
+
+    .word-pick-btn.picked {
+      background: var(--primary);
+      color: #fff;
+      border-color: #082f6e;
+    }
+
+    .keypad-display {
+      background: #fff;
+      color: #111;
+      border: 3px solid #333;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 1.9rem;
+      font-weight: 900;
+      text-align: center;
+      min-height: 68px;
+      max-width: 340px;
+      margin: 12px auto;
+      letter-spacing: 0.14em;
+    }
+
+    .numpad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      max-width: 360px;
+      margin: 12px auto 0;
+    }
+
+    .num-key {
+      min-height: 66px;
+      font-size: 1.45rem;
+      font-weight: 900;
+      border-radius: 14px;
+      border: 2px solid var(--border-color);
+      background: var(--surface-color);
+      color: var(--text-color);
+      cursor: pointer;
+    }
+    .num-key:active { background: var(--primary); color: #fff; }
+    .num-key.key-action { font-size: 0.96rem; background: #e2e8f0; color: #111827; }
+    .num-key.key-ok { font-size: 1.05rem; background: var(--success); color: #fff; border-color: var(--success); }
+
+    .digit-flash-box {
+      background: #0f172a;
+      color: #ffffff;
+      border-radius: 20px;
+      min-height: 170px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4.5rem;
+      font-weight: 900;
+      margin: 14px auto;
+      max-width: 360px;
+      border: 4px solid var(--primary);
+    }
+
+    .tmt-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      max-width: 520px;
+      margin: 14px auto;
+      padding: 12px;
+      background: var(--bg-color);
+      border-radius: 16px;
+      border: 2px solid var(--border-color);
+    }
+
+    @media (min-width: 560px) {
+      .tmt-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .tmt-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 82px;
+    }
+
+    .tmt-btn {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 4px solid var(--primary);
+      background: #ffffff;
+      color: #111827;
+      font-size: 1.55rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.12);
+      transition: transform 0.1s, background-color 0.15s;
+    }
+    .tmt-btn:active { transform: scale(0.92); }
+    .tmt-btn.done { background: #16a34a; border-color: #14532d; color: #fff; opacity: 0.55; cursor: default; }
+    .tmt-btn.wrong-shake { background: #fee2e2; border-color: #dc2626; animation: shakeX 0.25s; }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .table-scroll { overflow-x: auto; margin-top: 12px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      min-width: 440px;
+    }
+
+    th, td {
+      border: 2px solid var(--border-color);
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    th { background: var(--bg-color); font-weight: 900; }
+
+    .result-box {
+      border: 3px solid var(--border-color);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+      background: var(--bg-color);
+    }
+
+    .result-highlight {
+      font-size: 1.95rem;
+      font-weight: 900;
+      color: var(--primary);
+      line-height: 1.25;
+      margin: 6px 0;
+    }
+
+    .history-subtabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 680px) {
+      .history-subtabs {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .history-item {
+      border: 2px solid var(--border-color);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+      background: var(--bg-color);
+    }
+
+    .history-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 8px;
+    }
+
+    .history-date { font-weight: 900; font-size: 0.96rem; }
+
+    .counter-strip {
+      max-width: 980px;
+      margin: 0 auto 14px;
+      padding: 12px 16px;
+      background: var(--surface-color);
+      border: 2px solid var(--border-color);
+      border-radius: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+
+    footer {
+      max-width: 980px;
+      margin: 0 auto 36px;
+      padding: 0 12px;
+      font-size: 0.82rem;
+      color: var(--muted-color);
+      line-height: 1.65;
+    }
+  </style>
+</head>
+<body>
+  <div id="brightness-overlay"></div>
+
+  <header>
+    <div class="header-inner">
+      <h1 class="app-title">🩺 健康セルフチェック</h1>
+      <div class="header-controls">
+        <button type="button" class="pill-btn" id="btn-toggle-fontsize" title="文字の大きさを切り替えます">
+          🔤 文字：<span id="fontsize-label">大（標準）</span>
+        </button>
+        <button type="button" class="pill-btn" id="btn-open-brightness" title="明るさ調整画面を開きます">
+          <span class="brightness-dot"></span>
+          <span id="brightness-status-text">明るさ自動: ON</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="nav-tabs" role="tablist">
+    <button class="tab-btn active" data-tab="vision" role="tab">👁️ 視力検査</button>
+    <button class="tab-btn" data-tab="hearing" role="tab">🎧 聴力検査</button>
+    <button class="tab-btn" data-tab="color" role="tab">🎨 色覚チェック</button>
+    <button class="tab-btn" data-tab="cognitive" role="tab">🧠 認知機能テスト</button>
+    <button class="tab-btn" data-tab="history" role="tab">📊 履歴・比較</button>
+    <button class="tab-btn" data-tab="brightness" role="tab">☀️ 明るさ調整</button>
+  </nav>
+
+  <main>
+    <!-- ================= 1. 視力検査パネル ================= -->
+    <section id="panel-vision" class="panel active">
+      <div class="notice-box">
+        <strong>検査前のご案内：</strong>JIS規格（ランドルト環 5:1:1・視角1分計算）に基づいたセルフチェックです。検査結果は自動で保存され、前回との比較ができます。正式な診断は眼科を受診してください。
+      </div>
+
+      <div class="card" id="vision-cal-card">
+        <h2>ステップ1：画面サイズ合わせ（初回のみ）</h2>
+        <p>正確な大きさで表示するため、お手元の<strong>マイナンバーカード・クレジットカード・キャッシュカード</strong>（横85.6mm × 縦53.98mm）を画面に当て、下の青い枠と同じ大きさにしてください。</p>
+        <div class="card-cal-stage">
+          <div id="ref-card-box">
+            <div style="font-weight:900;font-size:0.95rem;">カード合わせ枠</div>
+            <div style="font-size:0.78rem;opacity:0.95;">85.6mm × 53.98mm</div>
+          </div>
+        </div>
+        <div style="margin-top:16px;">
+          <label for="card-width-slider">枠の幅：<span id="card-px-val">324</span> px（<span id="ppi-val">96</span> PPI相当）</label>
+          <input type="range" id="card-width-slider" min="160" max="620" step="1" value="324">
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-outline" id="btn-card-minus">− 小さく</button>
+          <button type="button" class="btn btn-outline" id="btn-card-plus">＋ 大きく</button>
+          <button type="button" class="btn btn-primary" id="btn-save-cal">このサイズで保存する</button>
+        </div>
+      </div>
+
+      <div class="card" id="vision-setup-card">
+        <h2>ステップ2：視力検査の設定</h2>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="vision-distance">画面から目までの距離</label>
+            <select id="vision-distance">
+              <option value="300">30 cm（スマホ・近距離）</option>
+              <option value="500" selected>50 cm（PC・机の上の標準）</option>
+              <option value="1000">1 m（やや離れて）</option>
+              <option value="3000">3 m（遠見検査・大画面用）</option>
+              <option value="5000">5 m（JIS標準・大型画面用）</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="vision-eye-mode">検査する目</label>
+            <select id="vision-eye-mode">
+              <option value="both-seq" selected>右目 → 左目（順番に測定）</option>
+              <option value="right">右目だけ（左目を隠す）</option>
+              <option value="left">左目だけ（右目を隠す）</option>
+              <option value="binocular">両目で見る</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="vision-dir-mode">切れ目の方向数</label>
+            <select id="vision-dir-mode">
+              <option value="4" selected>4方向（うえ・した・ひだり・みぎ）</option>
+              <option value="8">8方向（ななめあり・厳密）</option>
+            </select>
+          </div>
+        </div>
+        <p class="muted" id="vision-cal-summary"></p>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary btn-block" id="btn-start-vision">👁️ 視力検査をはじめる</button>
+        </div>
+      </div>
+
+      <div class="card" id="vision-test-card" style="display:none;">
+        <div class="status-bar">
+          <span id="v-eye-label">【右目の検査】左目を軽く隠してください</span>
+          <span>今の指標：<strong id="v-current-acuity">0.1</strong></span>
+          <span id="v-trial-label">1 / 5問目（正解 0）</span>
+        </div>
+        <div class="vision-stage">
+          <div id="v-limit-warning" style="display:none; color:#c62828; font-size:0.88rem; font-weight:900; margin-bottom:10px; text-align:center;">
+            ※ 画面の細かさの限界に近いため、距離を離して測ることをおすすめします。
+          </div>
+          <div class="landolt-wrap" id="landolt-container"></div>
+        </div>
+        <p style="text-align:center; font-weight:900; margin-bottom:8px;">輪の「切れ目」の方向を押してください</p>
+        <div class="dir-pad" id="vision-dir-pad">
+          <button type="button" class="dir-btn diag-btn" data-angle="225"><span class="arrow-sym">↖</span><span class="dir-text">ひだり上</span></button>
+          <button type="button" class="dir-btn" data-angle="270"><span class="arrow-sym">↑</span><span class="dir-text">うえ</span></button>
+          <button type="button" class="dir-btn diag-btn" data-angle="315"><span class="arrow-sym">↗</span><span class="dir-text">みぎ上</span></button>
+          <button type="button" class="dir-btn" data-angle="180"><span class="arrow-sym">←</span><span class="dir-text">ひだり</span></button>
+          <button type="button" class="dir-btn center-btn" data-angle="-1">わからない<br>（見えない）</button>
+          <button type="button" class="dir-btn" data-angle="0"><span class="arrow-sym">→</span><span class="dir-text">みぎ</span></button>
+          <button type="button" class="dir-btn diag-btn" data-angle="135"><span class="arrow-sym">↙</span><span class="dir-text">ひだり下</span></button>
+          <button type="button" class="dir-btn" data-angle="90"><span class="arrow-sym">↓</span><span class="dir-text">した</span></button>
+          <button type="button" class="dir-btn diag-btn" data-angle="45"><span class="arrow-sym">↘</span><span class="dir-text">みぎ下</span></button>
+        </div>
+        <div class="btn-row" style="justify-content:center; margin-top:20px;">
+          <button type="button" class="btn btn-outline" id="btn-abort-vision">検査をやめる</button>
+        </div>
+      </div>
+
+      <div class="card" id="vision-result-card" style="display:none;">
+        <h2>視力検査の結果（前回比較）</h2>
+        <p class="muted">今回の結果はブラウザに自動保存されました。</p>
+        <div id="vision-result-summary"></div>
+        <div class="table-scroll" id="vision-result-detail"></div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="btn-retry-vision">もう一度検査する</button>
+          <button type="button" class="btn btn-outline" id="btn-goto-history-v">📊 履歴一覧を見る</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 2. 聴力検査パネル ================= -->
+    <section id="panel-hearing" class="panel">
+      <div class="notice-box">
+        <strong>ヘッドフォンまたはイヤホンを装着してください。</strong><br>
+        静かな部屋で、端末の音量を<strong>半分（約50%）</strong>に合わせてから始めてください。耳を守るため最大音量に安全制限がかかっています。
+      </div>
+
+      <div class="card" id="hearing-cal-card">
+        <h2>ステップ1：左右の確認と基準音の調整</h2>
+        <p>イヤホン・ヘッドフォンの左右が合っているか確認します。</p>
+        <div class="btn-row">
+          <button type="button" class="btn btn-outline" id="btn-test-left" style="border-color:var(--left-ear);color:var(--left-ear);flex:1;">◀ 左耳のテスト音</button>
+          <button type="button" class="btn btn-outline" id="btn-test-right" style="border-color:var(--right-ear);color:var(--right-ear);flex:1;">右耳のテスト音 ▶</button>
+        </div>
+        <h3>基準音量（0 dB 相当）の調整</h3>
+        <p class="muted">下のボタンで基準音を鳴らし、<strong>「かすかに聞こえる最小の位置」</strong>にスライダーを合わせてください。</p>
+        <div class="form-group">
+          <label for="hearing-cal-slider">基準の微調整：<span id="hearing-cal-val">0</span> dB</label>
+          <input type="range" id="hearing-cal-slider" min="-30" max="20" step="1" value="0">
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-outline btn-block" id="btn-play-cal-tone">🔊 基準音 (1000Hz) を鳴らす ／ 止める</button>
+        </div>
+      </div>
+
+      <div class="card" id="hearing-setup-card">
+        <h2>ステップ2：聴力検査の設定</h2>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="hearing-course">検査コース</label>
+            <select id="hearing-course">
+              <option value="full" selected>正式コース（全7音域：125〜8000Hz・左右）</option>
+              <option value="health">健康診断コース（1000Hz・4000Hz・左右）</option>
+              <option value="manual">手動オージオメータ（自由に鳴らす）</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="hearing-tone-type">テスト音の種類</label>
+            <select id="hearing-tone-type">
+              <option value="pulse" selected>断続音（ピッ・ピッ・ピッ／聞きやすい）</option>
+              <option value="continuous">連続音（ピー／標準純音）</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary btn-block" id="btn-start-hearing">🎧 聴力検査をはじめる</button>
+        </div>
+      </div>
+
+      <div class="card" id="hearing-auto-card" style="display:none;">
+        <div class="status-bar">
+          <span id="h-ear-badge" class="ear-badge ear-right">右耳 (R) 検査中</span>
+          <span>音の高さ：<strong id="h-freq-label">1000 Hz</strong></span>
+          <span>音の大きさ：<strong id="h-db-label">-- dB</strong></span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="h-progress-bar"></div></div>
+        <div class="hearing-test-box">
+          <p style="font-size:1.1rem; font-weight:900;">音が聞こえたら、すぐ下の大きなボタンを押してください</p>
+          <button type="button" class="big-hear-btn pulse" id="btn-heard">
+            <span>✋ 聞こえました！</span>
+            <span style="font-size:0.9rem;font-weight:700;opacity:0.95;">（ここを押す ／ Spaceキー）</span>
+          </button>
+          <p class="muted" id="h-substatus" style="font-size:0.96rem; font-weight:700;">少し待つと音が鳴ります。静かにお待ちください...</p>
+        </div>
+        <div class="btn-row" style="justify-content:center;">
+          <button type="button" class="btn btn-outline" id="btn-abort-hearing">検査をやめる</button>
+        </div>
+      </div>
+
+      <div class="card" id="hearing-manual-card" style="display:none;">
+        <h2>手動オージオメータ（自由測定）</h2>
+        <p class="muted">耳・音の高さ・音の大きさを選び、かすかに聞こえた数値を記録できます。</p>
+        <div class="form-group">
+          <label>測定する耳</label>
+          <div class="btn-row" style="margin-top:4px;">
+            <button type="button" class="chip-btn selected" id="m-ear-right" style="flex:1;">右耳 (R / 赤 ○)</button>
+            <button type="button" class="chip-btn" id="m-ear-left" style="flex:1;">左耳 (L / 青 ×)</button>
+          </div>
+        </div>
+        <div class="form-group" style="margin-top:16px;">
+          <label>周波数 (Hz)</label>
+          <div class="freq-grid" id="manual-freq-grid"></div>
+        </div>
+        <div class="form-group" style="margin-top:16px;">
+          <label>音の大きさ：<strong id="m-db-val">20</strong> dB HL相当</label>
+          <input type="range" id="m-db-slider" min="-10" max="80" step="5" value="20">
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary btn-block" id="btn-manual-tone">🔊 この音を鳴らす</button>
+          <button type="button" class="btn btn-success" id="btn-manual-record" style="flex:1;">この数値を記録</button>
+          <button type="button" class="btn btn-outline" id="btn-manual-finish" style="flex:1;">終了して結果を見る</button>
+        </div>
+      </div>
+
+      <div class="card" id="hearing-result-card" style="display:none;">
+        <h2>純音聴力検査の結果（オージオグラム）</h2>
+        <p class="muted">今回の結果はブラウザに自動保存されました。</p>
+        <div id="hearing-eval-summary"></div>
+        <label class="overlay-toggle-row" id="prev-overlay-wrap" style="display:none;">
+          <input type="checkbox" id="chk-show-prev-audiogram" checked>
+          <span>前回の測定結果を薄い点線で重ねて比較する（前回：<span id="prev-audiogram-date"></span>）</span>
+        </label>
+        <div class="canvas-wrap">
+          <canvas id="audiogram-canvas" class="responsive-canvas" width="760" height="490"></canvas>
+        </div>
+        <div class="table-scroll" id="hearing-table-wrap"></div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-success" id="btn-download-audiogram">📥 グラフ画像を保存 (PNG)</button>
+          <button type="button" class="btn btn-primary" id="btn-retry-hearing">もう一度検査する</button>
+          <button type="button" class="btn btn-outline" id="btn-goto-history-h">📊 履歴一覧を見る</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 3. 色覚チェックパネル ================= -->
+    <section id="panel-color" class="panel">
+      <div class="notice-box">
+        <strong>正しい色で見るために：</strong>端末の「Night Shift / 夜間モード / True Tone / ブルーライトカット設定」を一時的に<strong>オフ</strong>にし、画面の明るさを70〜100%にして明るい室内でご覧ください。なお本検査は簡易スクリーニングであり、医学的な確定診断ではありません。
+      </div>
+
+      <div class="card" id="color-setup-card">
+        <h2>色覚チェックのコース選択</h2>
+        <p>検査中は自動的に<strong>輝度100%・純白背景</strong>（色味に影響する減光なし）へ切り替わります。</p>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="color-course">実施する検査</label>
+            <select id="color-course">
+              <option value="both" selected>総合チェック（仮性同色表風 8問 ＋ 色相配列テスト）</option>
+              <option value="plates">仮性同色表風のみ（8問・約2分）</option>
+              <option value="d15">簡易色相配列テスト（D-15風・約1分）</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary btn-block" id="btn-start-color">🎨 色覚チェックをはじめる</button>
+        </div>
+      </div>
+
+      <!-- STEP 3A: 仮性同色表風 -->
+      <div class="card" id="color-plates-card" style="display:none;">
+        <div class="status-bar">
+          <span id="c-plate-progress">問題 1 / 8</span>
+          <span id="c-plate-type-label">練習用（対照表）</span>
+        </div>
+        <p style="text-align:center; font-weight:900;">丸の中に浮き出て見える「数字」を押してください</p>
+        <div class="plate-stage">
+          <canvas id="color-plate-canvas" width="340" height="340"></canvas>
+        </div>
+        <div class="choice-grid" id="color-choice-grid"></div>
+        <div class="btn-row" style="justify-content:center; margin-top:20px;">
+          <button type="button" class="btn btn-outline" id="btn-abort-color-1">検査をやめる</button>
+        </div>
+      </div>
+
+      <!-- STEP 3B: D-15風 色相配列テスト -->
+      <div class="card" id="color-d15-card" style="display:none;">
+        <h2>色相配列テスト（D-15風グラデーション並べ替え）</h2>
+        <p>いちばん左の<strong>「基準」</strong>に近い色から順に、下のパレットをタップして自然な色のグラデーションになるよう並べてください。<br><span class="muted">（並べた色をもう一度タップすると、下のパレットへ戻せます）</span></p>
+
+        <h3>並び順（左の「基準」から順につながるように配置）</h3>
+        <div class="d15-slots" id="d15-slots-wrap"></div>
+
+        <h3>下の色を選んでタップしてください（残り <span id="d15-remain-count">10</span> 色）</h3>
+        <div class="d15-pool" id="d15-pool-wrap"></div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-outline" id="btn-d15-reset">並べ直す</button>
+          <button type="button" class="btn btn-primary" id="btn-d15-submit" disabled style="flex:1;">この並び順で判定する</button>
+        </div>
+        <div class="btn-row" style="justify-content:center;">
+          <button type="button" class="btn btn-outline" id="btn-abort-color-2">検査をやめる</button>
+        </div>
+      </div>
+
+      <!-- STEP 4: 色覚チェック結果 -->
+      <div class="card" id="color-result-card" style="display:none;">
+        <h2>色覚チェックの結果（前回比較）</h2>
+        <p class="muted">今回の結果はブラウザに自動保存されました。</p>
+        <div id="color-result-summary"></div>
+        <div id="color-d15-chart-box" style="display:none;">
+          <h3>色相配列プロット（D-15風チャート）</h3>
+          <p class="muted">丸い円周に沿った滑らかな線に近いほど色相の識別が安定しています。中央を横切る線が多いほど、その軸の混同傾向を示します。</p>
+          <div class="canvas-wrap">
+            <canvas id="d15-result-canvas" class="responsive-canvas" width="520" height="440"></canvas>
+          </div>
+        </div>
+        <div class="table-scroll" id="color-result-detail"></div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="btn-retry-color">もう一度チェックする</button>
+          <button type="button" class="btn btn-outline" id="btn-goto-history-c">📊 履歴一覧を見る</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 4. 認知機能テストパネル ================= -->
+    <section id="panel-cognitive" class="panel">
+      <div class="notice-box">
+        <strong>セルフチェックのご案内：</strong>改訂長谷川式（HDS-R）やMMSEなどの構成を参考に作成した<strong>30点満点の簡易チェック</strong>です。睡眠不足・疲労・緊張・操作の不慣れでも点数は変わります。変化を追う目安としてご利用いただき、ご不安な場合はもの忘れ外来・かかりつけ医へご相談ください。
+      </div>
+
+      <div class="card" id="cog-setup-card">
+        <h2>認知機能セルフチェック（全7項目・30点満点）</h2>
+        <p>所要時間は<strong>約4〜6分</strong>です。静かな環境で、落ち着いてお答えください。途中でメモなどは取らず、記憶だけでお答えいただくと正確な目安になります。</p>
+        <div class="table-scroll" style="margin-bottom:14px;">
+          <table>
+            <thead><tr><th>項目</th><th>内容</th><th>配点</th></tr></thead>
+            <tbody>
+              <tr><td>1. 見当識</td><td>今日の年・月・日・曜日・季節</td><td>5点</td></tr>
+              <tr><td>2. 即時記憶</td><td>3つの言葉を覚える（直後確認）</td><td>3点</td></tr>
+              <tr><td>3. 計算</td><td>100から7を順に5回引く</td><td>5点</td></tr>
+              <tr><td>4. 数唱</td><td>数字の順唱（2問）・逆唱（2問）</td><td>4点</td></tr>
+              <tr><td>5. 注意・処理速度</td><td>1〜12の数字を順に早押し（簡易TMT-A）</td><td>4点</td></tr>
+              <tr><td>6. 遅延再生</td><td>最初に覚えた3つの言葉を思い出す</td><td>6点</td></tr>
+              <tr><td>7. 時計読み</td><td>アナログ時計の針から時刻を選ぶ</td><td>3点</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary btn-block" id="btn-start-cog">🧠 認知機能テストをはじめる</button>
+        </div>
+      </div>
+
+      <!-- 認知機能テスト実行コンテナ -->
+      <div class="card" id="cog-test-card" style="display:none;">
+        <div class="status-bar">
+          <span id="cog-step-label">ステップ 1 / 7</span>
+          <span id="cog-domain-label">見当識</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="cog-progress-bar"></div></div>
+        <div id="cog-stage"></div>
+        <div class="btn-row" style="justify-content:center; margin-top:20px;">
+          <button type="button" class="btn btn-outline" id="btn-abort-cog">テストをやめる</button>
+        </div>
+      </div>
+
+      <!-- 認知機能テスト結果 -->
+      <div class="card" id="cog-result-card" style="display:none;">
+        <h2>認知機能テストの結果（前回比較）</h2>
+        <p class="muted">今回の結果はブラウザに自動保存されました。</p>
+        <div id="cog-result-summary"></div>
+        <div class="table-scroll" id="cog-result-detail"></div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="btn-retry-cog">もう一度テストする</button>
+          <button type="button" class="btn btn-outline" id="btn-goto-history-cog">📊 履歴一覧を見る</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 5. 履歴・前回比較パネル ================= -->
+    <section id="panel-history" class="panel">
+      <div class="card">
+        <h2>検査結果の履歴 ＆ 前回比較</h2>
+        <p class="muted">このブラウザに保存された過去の測定結果を確認・比較できます（各最大50件保存）。</p>
+
+        <div class="history-subtabs">
+          <button type="button" class="chip-btn selected" id="hist-tab-vision">👁️ 視力 (<span id="count-hist-v">0</span>)</button>
+          <button type="button" class="chip-btn" id="hist-tab-hearing">🎧 聴力 (<span id="count-hist-h">0</span>)</button>
+          <button type="button" class="chip-btn" id="hist-tab-color">🎨 色覚 (<span id="count-hist-c">0</span>)</button>
+          <button type="button" class="chip-btn" id="hist-tab-cog">🧠 認知 (<span id="count-hist-cog">0</span>)</button>
+        </div>
+
+        <div id="history-vision-area">
+          <div id="history-vision-compare" style="margin-bottom:16px;"></div>
+          <div id="history-vision-list"></div>
+          <div class="btn-row"><button type="button" class="btn btn-danger" id="btn-clear-vision-hist">視力履歴をすべて削除</button></div>
+        </div>
+
+        <div id="history-hearing-area" style="display:none;">
+          <div id="history-hearing-compare" style="margin-bottom:16px;"></div>
+          <div id="history-audiogram-box" style="display:none; margin-bottom:16px;">
+            <h3 id="history-audiogram-title">選択した記録のオージオグラム</h3>
+            <div class="canvas-wrap"><canvas id="history-audiogram-canvas" class="responsive-canvas" width="760" height="490"></canvas></div>
+            <div class="btn-row"><button type="button" class="btn btn-success" id="btn-download-hist-audiogram">📥 このグラフを保存 (PNG)</button></div>
+          </div>
+          <div id="history-hearing-list"></div>
+          <div class="btn-row"><button type="button" class="btn btn-danger" id="btn-clear-hearing-hist">聴力履歴をすべて削除</button></div>
+        </div>
+
+        <div id="history-color-area" style="display:none;">
+          <div id="history-color-compare" style="margin-bottom:16px;"></div>
+          <div id="history-color-list"></div>
+          <div class="btn-row"><button type="button" class="btn btn-danger" id="btn-clear-color-hist">色覚履歴をすべて削除</button></div>
+        </div>
+
+        <div id="history-cog-area" style="display:none;">
+          <div id="history-cog-compare" style="margin-bottom:16px;"></div>
+          <div id="history-cog-list"></div>
+          <div class="btn-row"><button type="button" class="btn btn-danger" id="btn-clear-cog-hist">認知機能履歴をすべて削除</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 6. 明るさ自動調整パネル ================= -->
+    <section id="panel-brightness" class="panel">
+      <div class="card">
+        <h2>画面の明るさ自動調整・見え方確認</h2>
+        <p>視力検査・色覚チェック中はくっきり見やすい<strong>輝度100%・純白背景</strong>に、聴力検査中は目に優しい落ち着いた暗め表示に自動で切り替わります。</p>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="brightness-mode-select">明るさ調整モード</label>
+            <select id="brightness-mode-select">
+              <option value="auto" selected>自動最適化（おすすめ）</option>
+              <option value="manual">手動で明るさを固定する</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="env-preset">お部屋の明るさ</label>
+            <select id="env-preset">
+              <option value="normal" selected>ふつうの明るい室内</option>
+              <option value="bright">とても明るい場所・窓ぎわ</option>
+              <option value="dim">少し暗い部屋</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="manual-dim-slider">画面の疑似輝度：<strong id="manual-dim-val">100</strong>%</label>
+          <input type="range" id="manual-dim-slider" min="50" max="100" step="1" value="100">
+        </div>
+
+        <p class="muted" id="sensor-status">環境光センサー：確認中...</p>
+        <p class="muted" id="wakelock-status">検査中の画面消灯防止（Wake Lock）：待機中</p>
+
+        <h3>画面コントラストの確認</h3>
+        <p class="muted">下の 0〜10 の色の違いがすべて見分けられるよう、スマホ・PC本体の明るさを調整してください。</p>
+        <div class="grayscale-bar" id="grayscale-bar"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="counter-strip">
+    <span>📈 この端末の累計検査：<strong id="local-total-count">0</strong> 回（視力 <span id="local-v-count">0</span> ／ 聴力 <span id="local-h-count">0</span> ／ 色覚 <span id="local-c-count">0</span> ／ 認知 <span id="local-cog-count">0</span>）</span>
+    <span class="muted">※ 履歴はブラウザ内に保存されます</span>
+  </div>
+
+  <footer>
+    <strong>免責事項：</strong>本ツールは医療機器ではありません。端末の画面特性・色調整機能・ヘッドフォンの性能・周囲の環境・体調により測定結果に誤差が生じます。数値は健康管理や変化の目安としてご利用いただき、視力低下・聞こえにくさ・色の見えにくさ・もの忘れ等が気になる場合は、速やかに眼科・耳鼻咽喉科・もの忘れ外来・かかりつけ医を受診してください。
+  </footer>
+
+  <script>
+    /* ============================================================
+       0. 共通ユーティリティ・履歴保存・文字サイズ切替
+       ============================================================ */
+    const STORAGE_KEY_VISION = 'health_check_vision_history_v1';
+    const STORAGE_KEY_HEARING = 'health_check_hearing_history_v1';
+    const STORAGE_KEY_COLOR = 'health_check_color_history_v1';
+    const STORAGE_KEY_COG = 'health_check_cognitive_history_v1';
+    const STORAGE_KEY_FONT_XL = 'health_check_font_xl_v1';
+    const MAX_HISTORY = 50;
+
+    function loadHistory(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveHistoryItem(key, item) {
+      const list = loadHistory(key);
+      list.unshift(item);
+      if (list.length > MAX_HISTORY) list.length = MAX_HISTORY;
+      localStorage.setItem(key, JSON.stringify(list));
+      updateLocalCounters();
+      return list;
+    }
+
+    function formatDateTime(isoStr) {
+      const d = new Date(isoStr);
+      return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'ja-JP';
+        u.rate = 0.85;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    function stopSpeech() {
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+    }
+
+    function updateLocalCounters() {
+      const vLen = loadHistory(STORAGE_KEY_VISION).length;
+      const hLen = loadHistory(STORAGE_KEY_HEARING).length;
+      const cLen = loadHistory(STORAGE_KEY_COLOR).length;
+      const cogLen = loadHistory(STORAGE_KEY_COG).length;
+      document.getElementById('local-v-count').textContent = vLen;
+      document.getElementById('local-h-count').textContent = hLen;
+      document.getElementById('local-c-count').textContent = cLen;
+      document.getElementById('local-cog-count').textContent = cogLen;
+      document.getElementById('local-total-count').textContent = vLen + hLen + cLen + cogLen;
+      document.getElementById('count-hist-v').textContent = vLen;
+      document.getElementById('count-hist-h').textContent = hLen;
+      document.getElementById('count-hist-c').textContent = cLen;
+      document.getElementById('count-hist-cog').textContent = cogLen;
+    }
+
+    const btnToggleFont = document.getElementById('btn-toggle-fontsize');
+    function applyFontPreference(isXL) {
+      document.body.classList.toggle('text-xl', isXL);
+      btnToggleFont.classList.toggle('active-toggle', isXL);
+      document.getElementById('fontsize-label').textContent = isXL ? '特大' : '大（標準）';
+      localStorage.setItem(STORAGE_KEY_FONT_XL, isXL ? '1' : '0');
+    }
+    btnToggleFont.addEventListener('click', () => applyFontPreference(!document.body.classList.contains('text-xl')));
+    applyFontPreference(localStorage.getItem(STORAGE_KEY_FONT_XL) === '1');
+
+    /* ============================================================
+       1. 明るさ自動調整 & Wake Lock
+       ============================================================ */
+    const brightnessState = {
+      mode: 'auto',
+      env: 'normal',
+      manualPercent: 100,
+      sensorLux: null,
+      activeContext: 'idle', // 'idle' | 'vision' | 'hearing' | 'color'
+      wakeLock: null
+    };
+
+    function initGrayscaleBar() {
+      const bar = document.getElementById('grayscale-bar');
+      bar.innerHTML = '';
+      for (let i = 0; i <= 10; i++) {
+        const v = Math.round((i / 10) * 255);
+        const div = document.createElement('div');
+        div.className = 'grayscale-step';
+        div.style.backgroundColor = `rgb(${v},${v},${v})`;
+        div.style.color = i < 5 ? '#ffffff' : '#000000';
+        div.textContent = i;
+        bar.appendChild(div);
+      }
+    }
+
+    function applyBrightness() {
+      let targetPercent = 100;
+      let statusLabel = '';
+
+      if (brightnessState.activeContext === 'color') {
+        // 色覚チェック時は色ずれ防止のため強制100%
+        targetPercent = 100;
+        statusLabel = '色覚・色正確表示 (100%)';
+      } else if (brightnessState.mode === 'manual') {
+        targetPercent = brightnessState.manualPercent;
+        statusLabel = `手動輝度: ${targetPercent}%`;
+      } else if (brightnessState.activeContext === 'vision') {
+        if (brightnessState.sensorLux !== null) targetPercent = brightnessState.sensorLux < 20 ? 88 : 100;
+        else targetPercent = brightnessState.env === 'dim' ? 88 : 100;
+        statusLabel = `視力・高コントラスト (${targetPercent}%)`;
+      } else if (brightnessState.activeContext === 'hearing') {
+        if (brightnessState.sensorLux !== null) targetPercent = brightnessState.sensorLux < 30 ? 74 : 85;
+        else targetPercent = brightnessState.env === 'dim' ? 74 : (brightnessState.env === 'bright' ? 92 : 85);
+        statusLabel = `聴力・低刺激 (${targetPercent}%)`;
+      } else {
+        if (brightnessState.sensorLux !== null) targetPercent = brightnessState.sensorLux < 15 ? 82 : 100;
+        else {
+          const h = new Date().getHours();
+          targetPercent = (brightnessState.env === 'dim' || h >= 21 || h <= 5) ? 90 : 100;
+        }
+        statusLabel = `明るさ自動: ON (${targetPercent}%)`;
+      }
+
+      const dimOpacity = Math.max(0, Math.min(0.5, (100 - targetPercent) / 100));
+      document.documentElement.style.setProperty('--screen-dim', dimOpacity.toFixed(2));
+      document.getElementById('brightness-status-text').textContent = statusLabel;
+      document.getElementById('manual-dim-val').textContent = targetPercent;
+      if (brightnessState.mode === 'auto' && brightnessState.activeContext !== 'color') {
+        document.getElementById('manual-dim-slider').value = targetPercent;
+      }
+    }
+
+    function initAmbientSensor() {
+      const statusEl = document.getElementById('sensor-status');
+      if ('AmbientLightSensor' in window) {
+        try {
+          const sensor = new AmbientLightSensor();
+          sensor.addEventListener('reading', () => {
+            brightnessState.sensorLux = Math.round(sensor.illuminance);
+            statusEl.textContent = `環境光センサー稼働中：現在の照度 ${brightnessState.sensorLux} lux`;
+            if (brightnessState.mode === 'auto') applyBrightness();
+          });
+          sensor.addEventListener('error', () => {
+            statusEl.textContent = '環境光センサー：端末制限のため、検査モード＋お部屋設定＋時間帯で自動調整します。';
+          });
+          sensor.start();
+        } catch (e) {
+          statusEl.textContent = '環境光センサー：非対応のため、検査モード＋お部屋設定で自動調整します。';
+        }
+      } else {
+        statusEl.textContent = '環境光センサー：ブラウザ非公開のため、検査モード＋お部屋設定＋時間帯で自動調整します。';
+      }
+    }
+
+    async function setWakeLock(enable) {
+      const el = document.getElementById('wakelock-status');
+      if (!('wakeLock' in navigator)) {
+        el.textContent = '検査中の画面消灯防止（Wake Lock）：非対応ブラウザ';
+        return;
+      }
+      try {
+        if (enable && !brightnessState.wakeLock) {
+          brightnessState.wakeLock = await navigator.wakeLock.request('screen');
+          el.textContent = '検査中の画面消灯防止（Wake Lock）：有効（検査中）';
+          brightnessState.wakeLock.addEventListener('release', () => {
+            brightnessState.wakeLock = null;
+            el.textContent = '検査中の画面消灯防止（Wake Lock）：待機中';
+          });
+        } else if (!enable && brightnessState.wakeLock) {
+          await brightnessState.wakeLock.release();
+          brightnessState.wakeLock = null;
+          el.textContent = '検査中の画面消灯防止（Wake Lock）：待機中';
+        }
+      } catch (e) {
+        el.textContent = '検査中の画面消灯防止（Wake Lock）：待機中';
+      }
+    }
+
+    document.getElementById('brightness-mode-select').addEventListener('change', (e) => { brightnessState.mode = e.target.value; applyBrightness(); });
+    document.getElementById('env-preset').addEventListener('change', (e) => { brightnessState.env = e.target.value; applyBrightness(); });
+    document.getElementById('manual-dim-slider').addEventListener('input', (e) => {
+      brightnessState.mode = 'manual';
+      document.getElementById('brightness-mode-select').value = 'manual';
+      brightnessState.manualPercent = Number(e.target.value);
+      applyBrightness();
+    });
+    document.getElementById('btn-open-brightness').addEventListener('click', () => switchTab('brightness'));
+
+    /* ============================================================
+       2. タブ切替
+       ============================================================ */
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === `panel-${tabName}`));
+      if (tabName !== 'hearing') stopCalTone();
+      if (tabName !== 'cognitive') stopSpeech();
+      if (tabName === 'history') renderHistoryPanel();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+    document.getElementById('btn-goto-history-v').addEventListener('click', () => { switchHistorySubTab('vision'); switchTab('history'); });
+    document.getElementById('btn-goto-history-h').addEventListener('click', () => { switchHistorySubTab('hearing'); switchTab('history'); });
+    document.getElementById('btn-goto-history-c').addEventListener('click', () => { switchHistorySubTab('color'); switchTab('history'); });
+    document.getElementById('btn-goto-history-cog').addEventListener('click', () => { switchHistorySubTab('cog'); switchTab('history'); });
+
+    /* ============================================================
+       3. 視力検査（JIS ランドルト環）
+       ============================================================ */
+    const CARD_WIDTH_MM = 85.6;
+    const CARD_HEIGHT_MM = 53.98;
+    const ACUITY_LEVELS = [0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.2, 1.5, 2.0];
+    const ANGLES_4 = [0, 90, 180, 270];
+    const ANGLES_8 = [0, 45, 90, 135, 180, 225, 270, 315];
+
+    const visionState = {
+      pxPerMm: Number(localStorage.getItem('check_px_per_mm')) || (96 / 25.4),
+      distanceMm: 500, dirCount: 4, eyeQueue: [], currentEyeIndex: 0,
+      levelIndex: 0, trialNum: 0, correctCount: 0, wrongCount: 0,
+      currentAngle: 0, results: {}, logs: {}, active: false
+    };
+
+    const cardSlider = document.getElementById('card-width-slider');
+    const refCardBox = document.getElementById('ref-card-box');
+
+    function updateCardPreview(pxWidth) {
+      refCardBox.style.width = `${pxWidth}px`;
+      refCardBox.style.height = `${pxWidth * (CARD_HEIGHT_MM / CARD_WIDTH_MM)}px`;
+      const pxPerMm = pxWidth / CARD_WIDTH_MM;
+      document.getElementById('card-px-val').textContent = Math.round(pxWidth);
+      document.getElementById('ppi-val').textContent = Math.round(pxPerMm * 25.4);
+      visionState.pxPerMm = pxPerMm;
+      updateVisionCalSummary();
+    }
+
+    function updateVisionCalSummary() {
+      const dist = Number(document.getElementById('vision-distance').value);
+      const gap10Mm = 2 * dist * Math.tan((Math.PI / 180) / 120);
+      const ring10Px = (gap10Mm * 5 * visionState.pxPerMm).toFixed(1);
+      document.getElementById('vision-cal-summary').textContent =
+        `設定済みサイズ：${visionState.pxPerMm.toFixed(2)} px/mm ｜ 距離 ${dist / 10}cm のとき視力1.0の輪は直径 ${(gap10Mm * 5).toFixed(2)}mm（${ring10Px}px）で表示されます。`;
+    }
+
+    cardSlider.value = Math.round(visionState.pxPerMm * CARD_WIDTH_MM);
+    updateCardPreview(Number(cardSlider.value));
+
+    cardSlider.addEventListener('input', (e) => updateCardPreview(Number(e.target.value)));
+    document.getElementById('btn-card-minus').addEventListener('click', () => { cardSlider.value = Math.max(160, Number(cardSlider.value) - 2); updateCardPreview(Number(cardSlider.value)); });
+    document.getElementById('btn-card-plus').addEventListener('click', () => { cardSlider.value = Math.min(620, Number(cardSlider.value) + 2); updateCardPreview(Number(cardSlider.value)); });
+    document.getElementById('btn-save-cal').addEventListener('click', () => {
+      localStorage.setItem('check_px_per_mm', String(visionState.pxPerMm));
+      updateVisionCalSummary();
+      alert('画面サイズを保存しました。下の「視力検査をはじめる」を押してください。');
+    });
+    document.getElementById('vision-distance').addEventListener('change', updateVisionCalSummary);
+
+    function createLandoltSVG(outerDiameterPx, angleDeg) {
+      const id = 'mask-landolt-' + Math.random().toString(36).slice(2, 7);
+      return `<svg width="${outerDiameterPx}" height="${outerDiameterPx}" viewBox="0 0 100 100" style="display:block; transform: rotate(${angleDeg}deg); shape-rendering: geometricPrecision;">
+        <defs><mask id="${id}"><rect x="0" y="0" width="100" height="100" fill="white" /><circle cx="50" cy="50" r="30" fill="black" /><rect x="50" y="40" width="52" height="20" fill="black" /></mask></defs>
+        <circle cx="50" cy="50" r="50" fill="#000000" mask="url(#${id})" />
+      </svg>`;
+    }
+
+    function formatAcuityVal(val) {
+      if (val === undefined || val === null) return '—';
+      if (typeof val === 'number') return val.toFixed(val === 0.15 ? 2 : 1);
+      return String(val);
+    }
+
+    function acuityToNum(val) {
+      if (typeof val === 'number') return val;
+      if (val === '0.1未満') return 0.05;
+      return null;
+    }
+
+    function buildVisionDiffBadge(currVal, prevVal, prevDate) {
+      if (prevVal === undefined || prevVal === null) return `<div class="diff-badge diff-same">初回の記録です</div>`;
+      const c = acuityToNum(currVal), p = acuityToNum(prevVal);
+      const pDisp = formatAcuityVal(prevVal);
+      const dateShort = prevDate ? `（${formatDateTime(prevDate).slice(5, 10)}）` : '';
+      if (c === null || p === null) return '';
+      if (currVal === prevVal) return `<div class="diff-badge diff-same">前回 ${pDisp}${dateShort} と同じ</div>`;
+      const diff = c - p;
+      if (typeof currVal === 'number' && typeof prevVal === 'number') {
+        const sign = diff > 0 ? '＋' : '−';
+        const diffStr = Math.abs(diff).toFixed(Math.abs(diff) < 0.1 ? 2 : 1);
+        return diff > 0
+          ? `<div class="diff-badge diff-better">前回 ${pDisp} → ${sign}${diffStr} よく見えました</div>`
+          : `<div class="diff-badge diff-worse">前回 ${pDisp} → ${sign}${diffStr} 低下傾向</div>`;
+      }
+      return diff > 0
+        ? `<div class="diff-badge diff-better">前回 ${pDisp} より改善</div>`
+        : `<div class="diff-badge diff-worse">前回 ${pDisp} より低下傾向</div>`;
+    }
+
+    function findPreviousEyeValue(list, eyeName) {
+      for (const rec of list) {
+        if (rec.results && rec.results[eyeName] !== undefined) return { val: rec.results[eyeName], date: rec.date };
+      }
+      return null;
+    }
+
+    function startVisionTest() {
+      visionState.distanceMm = Number(document.getElementById('vision-distance').value);
+      visionState.dirCount = Number(document.getElementById('vision-dir-mode').value);
+      const mode = document.getElementById('vision-eye-mode').value;
+      visionState.eyeQueue = mode === 'both-seq' ? ['右目', '左目'] : (mode === 'right' ? ['右目'] : (mode === 'left' ? ['左目'] : ['両目']));
+      visionState.currentEyeIndex = 0; visionState.results = {}; visionState.logs = {}; visionState.active = true;
+      document.querySelectorAll('.diag-btn').forEach(btn => btn.classList.toggle('hidden-dir', visionState.dirCount === 4));
+      document.getElementById('vision-cal-card').style.display = 'none';
+      document.getElementById('vision-setup-card').style.display = 'none';
+      document.getElementById('vision-result-card').style.display = 'none';
+      document.getElementById('vision-test-card').style.display = 'block';
+      document.body.classList.add('mode-vision-active');
+      brightnessState.activeContext = 'vision'; applyBrightness(); setWakeLock(true);
+      beginEyeSession();
+    }
+
+    function beginEyeSession() {
+      const eyeName = visionState.eyeQueue[visionState.currentEyeIndex];
+      visionState.levelIndex = 0; visionState.trialNum = 0; visionState.correctCount = 0; visionState.wrongCount = 0;
+      visionState.logs[eyeName] = [];
+      const guide = eyeName === '右目' ? '左目を軽く覆ってください' : (eyeName === '左目' ? '右目を軽く覆ってください' : '両目で画面を見てください');
+      document.getElementById('v-eye-label').textContent = `【${eyeName}の検査】${guide}`;
+      renderNextLandolt();
+    }
+
+    function renderNextLandolt() {
+      const acuity = ACUITY_LEVELS[visionState.levelIndex];
+      const angles = visionState.dirCount === 8 ? ANGLES_8 : ANGLES_4;
+      let nextAngle = angles[Math.floor(Math.random() * angles.length)];
+      if (angles.length > 1 && nextAngle === visionState.currentAngle) nextAngle = angles[(angles.indexOf(nextAngle) + 1) % angles.length];
+      visionState.currentAngle = nextAngle;
+      const gapMm = (2 * visionState.distanceMm * Math.tan((Math.PI / 180) / 120)) / acuity;
+      document.getElementById('v-current-acuity').textContent = formatAcuityVal(acuity);
+      document.getElementById('v-trial-label').textContent = `${visionState.trialNum + 1} / 5問目（正解 ${visionState.correctCount}）`;
+      document.getElementById('v-limit-warning').style.display = gapMm * visionState.pxPerMm < 1.2 ? 'block' : 'none';
+      document.getElementById('landolt-container').innerHTML = createLandoltSVG(Math.max(gapMm * 5 * visionState.pxPerMm, 4), nextAngle);
+    }
+
+    function handleVisionAnswer(angle) {
+      if (!visionState.active) return;
+      const eyeName = visionState.eyeQueue[visionState.currentEyeIndex];
+      const acuity = ACUITY_LEVELS[visionState.levelIndex];
+      visionState.trialNum++;
+      if (angle === visionState.currentAngle) visionState.correctCount++;
+      else visionState.wrongCount++;
+
+      if (visionState.correctCount >= 3) {
+        visionState.logs[eyeName].push({ acuity, passed: true, score: `${visionState.correctCount}/${visionState.trialNum}` });
+        visionState.results[eyeName] = acuity;
+        if (visionState.levelIndex < ACUITY_LEVELS.length - 1) {
+          visionState.levelIndex++; visionState.trialNum = 0; visionState.correctCount = 0; visionState.wrongCount = 0;
+          renderNextLandolt();
+        } else finishCurrentEye();
+      } else if (visionState.wrongCount >= 3) {
+        visionState.logs[eyeName].push({ acuity, passed: false, score: `${visionState.correctCount}/${visionState.trialNum}` });
+        if (visionState.results[eyeName] === undefined) visionState.results[eyeName] = '0.1未満';
+        finishCurrentEye();
+      } else renderNextLandolt();
+    }
+
+    function finishCurrentEye() {
+      if (visionState.currentEyeIndex < visionState.eyeQueue.length - 1) {
+        visionState.currentEyeIndex++;
+        alert(`つぎは【${visionState.eyeQueue[visionState.currentEyeIndex]}】の検査です。目を切り替えて「OK」を押してください。`);
+        beginEyeSession();
+      } else endVisionTest(false);
+    }
+
+    function getVisionRank(val) {
+      if (val === '0.1未満') return 'D（0.3未満）';
+      if (val >= 1.0) return 'A（1.0以上）';
+      if (val >= 0.7) return 'B（0.7〜0.9）';
+      if (val >= 0.3) return 'C（0.3〜0.6）';
+      return 'D（0.3未満）';
+    }
+
+    function endVisionTest(aborted) {
+      visionState.active = false;
+      document.body.classList.remove('mode-vision-active');
+      brightnessState.activeContext = 'idle'; applyBrightness(); setWakeLock(false);
+      document.getElementById('vision-test-card').style.display = 'none';
+      if (aborted) {
+        document.getElementById('vision-cal-card').style.display = 'block';
+        document.getElementById('vision-setup-card').style.display = 'block';
+        return;
+      }
+      const prevHistory = loadHistory(STORAGE_KEY_VISION);
+      saveHistoryItem(STORAGE_KEY_VISION, {
+        id: 'v_' + Date.now(), date: new Date().toISOString(),
+        distanceCm: visionState.distanceMm / 10, dirCount: visionState.dirCount, results: { ...visionState.results }
+      });
+      document.getElementById('vision-result-card').style.display = 'block';
+      let summaryHtml = '<div class="form-grid">';
+      for (const eye of visionState.eyeQueue) {
+        const val = visionState.results[eye];
+        const prev = findPreviousEyeValue(prevHistory, eye);
+        summaryHtml += `<div class="result-box"><div style="font-weight:900;">${eye} の推定視力</div><div class="result-highlight">${formatAcuityVal(val)}</div><div class="muted">判定区分目安：${getVisionRank(val)}</div>${buildVisionDiffBadge(val, prev ? prev.val : undefined, prev ? prev.date : null)}</div>`;
+      }
+      document.getElementById('vision-result-summary').innerHTML = summaryHtml + '</div>';
+      let detailHtml = '<table><thead><tr><th>目</th><th>視力段階</th><th>正答数</th><th>結果</th></tr></thead><tbody>';
+      for (const eye of visionState.eyeQueue) {
+        for (const row of visionState.logs[eye]) {
+          detailHtml += `<tr><td>${eye}</td><td>${formatAcuityVal(row.acuity)}</td><td>${row.score}</td><td style="font-weight:900; color:${row.passed ? 'var(--success)' : 'var(--danger)'}">${row.passed ? '通過 ○' : '未達 ×'}</td></tr>`;
+        }
+      }
+      document.getElementById('vision-result-detail').innerHTML = detailHtml + '</tbody></table>';
+    }
+
+    document.getElementById('btn-start-vision').addEventListener('click', startVisionTest);
+    document.getElementById('btn-abort-vision').addEventListener('click', () => { if (confirm('視力検査を中止して最初の画面に戻りますか？')) endVisionTest(true); });
+    document.getElementById('btn-retry-vision').addEventListener('click', () => {
+      document.getElementById('vision-result-card').style.display = 'none';
+      document.getElementById('vision-cal-card').style.display = 'block';
+      document.getElementById('vision-setup-card').style.display = 'block';
+    });
+    document.querySelectorAll('#vision-dir-pad .dir-btn').forEach(btn => btn.addEventListener('click', () => handleVisionAnswer(Number(btn.dataset.angle))));
+
+    /* ============================================================
+       4. 聴力検査（Web Audio 純音オージオメータ）
+       ============================================================ */
+    const FREQ_FULL = [125, 250, 500, 1000, 2000, 4000, 8000];
+    let audioCtx = null, calToneNodes = null, activeToneStopper = null;
+
+    const hearingState = {
+      calOffsetDb: 0, toneType: 'pulse', course: 'full', active: false,
+      queue: [], qIndex: 0, currentDb: 30, phase: 'descend',
+      heardMap: {}, lastPrevRecord: null, awaitingResponse: false,
+      responseWindowTimer: null, waitTimer: null, manualEar: 'R', manualFreq: 1000, manualDb: 20
+    };
+
+    function getAudioCtx() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function dbToGain(db) {
+      return Math.min(Math.max(0.00045 * Math.pow(10, (db + hearingState.calOffsetDb) / 20), 0.00001), 0.35);
+    }
+
+    function playPureTone(freq, db, ear, durationMs = 1400, toneType = 'pulse') {
+      stopActiveTone();
+      const ctx = getAudioCtx(), now = ctx.currentTime;
+      const osc = ctx.createOscillator(), gainNode = ctx.createGain(), merger = ctx.createChannelMerger(2);
+      osc.type = 'sine'; osc.frequency.setValueAtTime(freq, now);
+      const peakGain = dbToGain(db);
+      gainNode.gain.setValueAtTime(0.000001, now);
+      if (toneType === 'pulse') {
+        for (let i = 0; i < 3; i++) {
+          const t0 = now + i * 0.46;
+          gainNode.gain.setValueAtTime(0.000001, t0);
+          gainNode.gain.linearRampToValueAtTime(peakGain, t0 + 0.025);
+          gainNode.gain.setValueAtTime(peakGain, t0 + 0.255);
+          gainNode.gain.linearRampToValueAtTime(0.000001, t0 + 0.28);
+        }
+        durationMs = 1450;
+      } else {
+        const d = durationMs / 1000;
+        gainNode.gain.linearRampToValueAtTime(peakGain, now + 0.035);
+        gainNode.gain.setValueAtTime(peakGain, now + d - 0.035);
+        gainNode.gain.linearRampToValueAtTime(0.000001, now + d);
+      }
+      osc.connect(gainNode);
+      if (ear === 'L') gainNode.connect(merger, 0, 0);
+      else if (ear === 'R') gainNode.connect(merger, 0, 1);
+      else { gainNode.connect(merger, 0, 0); gainNode.connect(merger, 0, 1); }
+      merger.connect(ctx.destination);
+      osc.start(now); osc.stop(now + durationMs / 1000 + 0.05);
+      activeToneStopper = () => {
+        try {
+          const t = ctx.currentTime;
+          gainNode.gain.cancelScheduledValues(t);
+          gainNode.gain.setValueAtTime(gainNode.gain.value, t);
+          gainNode.gain.linearRampToValueAtTime(0.000001, t + 0.02);
+          osc.stop(t + 0.03);
+        } catch (e) {}
+      };
+    }
+
+    function stopActiveTone() { if (activeToneStopper) { activeToneStopper(); activeToneStopper = null; } }
+
+    function toggleCalTone() {
+      if (calToneNodes) { stopCalTone(); return; }
+      const ctx = getAudioCtx(), now = ctx.currentTime;
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.type = 'sine'; osc.frequency.setValueAtTime(1000, now);
+      gain.gain.setValueAtTime(0.00001, now);
+      gain.gain.linearRampToValueAtTime(dbToGain(0), now + 0.05);
+      osc.connect(gain); gain.connect(ctx.destination); osc.start(now);
+      calToneNodes = { osc, gain };
+      document.getElementById('btn-play-cal-tone').textContent = '⏹ 基準音を止める';
+    }
+
+    function stopCalTone() {
+      if (!calToneNodes) return;
+      try {
+        const ctx = getAudioCtx(), now = ctx.currentTime;
+        calToneNodes.gain.gain.linearRampToValueAtTime(0.00001, now + 0.04);
+        calToneNodes.osc.stop(now + 0.05);
+      } catch (e) {}
+      calToneNodes = null;
+      document.getElementById('btn-play-cal-tone').textContent = '🔊 基準音 (1000Hz) を鳴らす ／ 止める';
+    }
+
+    document.getElementById('btn-test-left').addEventListener('click', () => { stopCalTone(); playPureTone(500, 35, 'L', 900, 'continuous'); });
+    document.getElementById('btn-test-right').addEventListener('click', () => { stopCalTone(); playPureTone(500, 35, 'R', 900, 'continuous'); });
+    document.getElementById('btn-play-cal-tone').addEventListener('click', toggleCalTone);
+    document.getElementById('hearing-cal-slider').addEventListener('input', (e) => {
+      hearingState.calOffsetDb = Number(e.target.value);
+      document.getElementById('hearing-cal-val').textContent = hearingState.calOffsetDb;
+      if (calToneNodes) calToneNodes.gain.gain.setTargetAtTime(dbToGain(0), audioCtx.currentTime, 0.03);
+    });
+
+    function startHearingTest() {
+      stopCalTone(); getAudioCtx();
+      hearingState.course = document.getElementById('hearing-course').value;
+      hearingState.toneType = document.getElementById('hearing-tone-type').value;
+      hearingState.heardMap = {};
+      document.getElementById('hearing-cal-card').style.display = 'none';
+      document.getElementById('hearing-setup-card').style.display = 'none';
+      document.getElementById('hearing-result-card').style.display = 'none';
+      document.body.classList.add('mode-hearing-active');
+      brightnessState.activeContext = 'hearing'; applyBrightness(); setWakeLock(true);
+      if (hearingState.course === 'manual') {
+        initManualMode();
+        document.getElementById('hearing-manual-card').style.display = 'block';
+        return;
+      }
+      const freqs = hearingState.course === 'full' ? [1000, 2000, 4000, 8000, 500, 250, 125] : [1000, 4000];
+      hearingState.queue = [];
+      for (const ear of ['R', 'L']) for (const f of freqs) hearingState.queue.push({ ear, freq: f });
+      hearingState.qIndex = 0; hearingState.active = true;
+      document.getElementById('hearing-auto-card').style.display = 'block';
+      startNextFrequency();
+    }
+
+    function startNextFrequency() {
+      clearHearingTimers();
+      if (hearingState.qIndex >= hearingState.queue.length) { finishHearingTest(false); return; }
+      const item = hearingState.queue[hearingState.qIndex];
+      hearingState.currentDb = 30; hearingState.phase = 'descend';
+      const badge = document.getElementById('h-ear-badge');
+      badge.textContent = item.ear === 'R' ? '右耳 (R) 検査中' : '左耳 (L) 検査中';
+      badge.className = 'ear-badge ' + (item.ear === 'R' ? 'ear-right' : 'ear-left');
+      document.getElementById('h-freq-label').textContent = `${item.freq} Hz`;
+      document.getElementById('h-progress-bar').style.width = `${(hearingState.qIndex / hearingState.queue.length) * 100}%`;
+      scheduleNextTone();
+    }
+
+    function scheduleNextTone() {
+      clearHearingTimers();
+      if (!hearingState.active) return;
+      hearingState.awaitingResponse = false;
+      document.getElementById('h-db-label').textContent = `${hearingState.currentDb} dB`;
+      document.getElementById('h-substatus').textContent = '次の音を準備中... 聞こえたらすぐ押してください';
+      hearingState.waitTimer = setTimeout(() => {
+        if (!hearingState.active) return;
+        const item = hearingState.queue[hearingState.qIndex];
+        hearingState.awaitingResponse = true;
+        document.getElementById('h-substatus').textContent = '🔊 テスト音が鳴っています...';
+        playPureTone(item.freq, hearingState.currentDb, item.ear, 1400, hearingState.toneType);
+        hearingState.responseWindowTimer = setTimeout(() => {
+          if (!hearingState.active || !hearingState.awaitingResponse) return;
+          handleNotHeard();
+        }, 2300);
+      }, 1100 + Math.random() * 1300);
+    }
+
+    function handleHeardClick() {
+      if (!hearingState.active) return;
+      const btn = document.getElementById('btn-heard');
+      btn.classList.add('pressed-flash'); setTimeout(() => btn.classList.remove('pressed-flash'), 180);
+      if (!hearingState.awaitingResponse) { document.getElementById('h-substatus').textContent = '※ まだ音が鳴っていません。音が聞こえてから押してください。'; return; }
+      clearHearingTimers(); stopActiveTone(); hearingState.awaitingResponse = false;
+      const item = hearingState.queue[hearingState.qIndex];
+      if (hearingState.phase === 'descend') {
+        if (hearingState.currentDb <= -10) recordThreshold(item.ear, item.freq, -10);
+        else { hearingState.currentDb = Math.max(-10, hearingState.currentDb - 10); scheduleNextTone(); }
+      } else recordThreshold(item.ear, item.freq, hearingState.currentDb);
+    }
+
+    function handleNotHeard() {
+      clearHearingTimers(); stopActiveTone(); hearingState.awaitingResponse = false;
+      const item = hearingState.queue[hearingState.qIndex];
+      hearingState.phase = 'ascend';
+      if (hearingState.currentDb >= 80) recordThreshold(item.ear, item.freq, 85);
+      else { hearingState.currentDb = Math.min(80, hearingState.currentDb + 5); scheduleNextTone(); }
+    }
+
+    function recordThreshold(ear, freq, db) { hearingState.heardMap[`${ear}_${freq}`] = db; hearingState.qIndex++; startNextFrequency(); }
+    function clearHearingTimers() { if (hearingState.waitTimer) clearTimeout(hearingState.waitTimer); if (hearingState.responseWindowTimer) clearTimeout(hearingState.responseWindowTimer); hearingState.waitTimer = null; hearingState.responseWindowTimer = null; }
+
+    function initManualMode() {
+      const grid = document.getElementById('manual-freq-grid'); grid.innerHTML = '';
+      FREQ_FULL.forEach(f => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'chip-btn' + (f === hearingState.manualFreq ? ' selected' : ''); b.textContent = `${f}Hz`;
+        b.addEventListener('click', () => { hearingState.manualFreq = f; grid.querySelectorAll('.chip-btn').forEach(x => x.classList.remove('selected')); b.classList.add('selected'); });
+        grid.appendChild(b);
+      });
+    }
+
+    document.getElementById('m-ear-right').addEventListener('click', () => { hearingState.manualEar = 'R'; document.getElementById('m-ear-right').classList.add('selected'); document.getElementById('m-ear-left').classList.remove('selected'); });
+    document.getElementById('m-ear-left').addEventListener('click', () => { hearingState.manualEar = 'L'; document.getElementById('m-ear-left').classList.add('selected'); document.getElementById('m-ear-right').classList.remove('selected'); });
+    document.getElementById('m-db-slider').addEventListener('input', (e) => { hearingState.manualDb = Number(e.target.value); document.getElementById('m-db-val').textContent = hearingState.manualDb; });
+    document.getElementById('btn-manual-tone').addEventListener('click', () => playPureTone(hearingState.manualFreq, hearingState.manualDb, hearingState.manualEar, 1400, hearingState.toneType));
+    document.getElementById('btn-manual-record').addEventListener('click', () => { hearingState.heardMap[`${hearingState.manualEar}_${hearingState.manualFreq}`] = hearingState.manualDb; alert(`${hearingState.manualEar === 'R' ? '右耳' : '左耳'} ${hearingState.manualFreq}Hz を ${hearingState.manualDb}dB で記録しました。`); });
+    document.getElementById('btn-manual-finish').addEventListener('click', () => finishHearingTest(false));
+
+    function calcFourToneAvgFromMap(map, ear) {
+      if (!map) return null;
+      const a = map[`${ear}_500`], b = map[`${ear}_1000`], c = map[`${ear}_2000`];
+      return (a === undefined || b === undefined || c === undefined) ? null : (a + 2 * b + c) / 4;
+    }
+
+    function evalHearingGrade(avg) {
+      if (avg === null) return '（500/1000/2000Hz測定時に4分法を算出）';
+      if (avg <= 25) return '正常範囲の目安（〜25 dB）';
+      if (avg <= 40) return '軽度難聴の目安（26〜40 dB）';
+      if (avg <= 70) return '中等度難聴の目安（41〜70 dB）';
+      return '高度以上の目安（71 dB〜）※耳鼻科受診推奨';
+    }
+
+    function buildHearingDiffBadge(currAvg, prevAvg) {
+      if (currAvg === null) return '';
+      if (prevAvg === null) return `<div class="diff-badge diff-same">初回の4分法記録です</div>`;
+      const diff = currAvg - prevAvg;
+      if (Math.abs(diff) < 0.5) return `<div class="diff-badge diff-same">前回 ${prevAvg.toFixed(1)} dB とほぼ同じ</div>`;
+      return diff < 0
+        ? `<div class="diff-badge diff-better">前回 ${prevAvg.toFixed(1)} dB → ${diff.toFixed(1)} dB（よく聞こえました）</div>`
+        : `<div class="diff-badge diff-worse">前回 ${prevAvg.toFixed(1)} dB → ＋${diff.toFixed(1)} dB（やや聞こえにくい傾向）</div>`;
+    }
+
+    function finishHearingTest(aborted) {
+      clearHearingTimers(); stopActiveTone(); hearingState.active = false;
+      document.body.classList.remove('mode-hearing-active');
+      brightnessState.activeContext = 'idle'; applyBrightness(); setWakeLock(false);
+      document.getElementById('hearing-auto-card').style.display = 'none';
+      document.getElementById('hearing-manual-card').style.display = 'none';
+      if (aborted) {
+        document.getElementById('hearing-cal-card').style.display = 'block';
+        document.getElementById('hearing-setup-card').style.display = 'block';
+        return;
+      }
+      const prevHistory = loadHistory(STORAGE_KEY_HEARING);
+      hearingState.lastPrevRecord = prevHistory.length > 0 ? prevHistory[0] : null;
+      if (Object.keys(hearingState.heardMap).length > 0) {
+        saveHistoryItem(STORAGE_KEY_HEARING, {
+          id: 'h_' + Date.now(), date: new Date().toISOString(), course: hearingState.course,
+          calOffsetDb: hearingState.calOffsetDb,
+          avgR: calcFourToneAvgFromMap(hearingState.heardMap, 'R'),
+          avgL: calcFourToneAvgFromMap(hearingState.heardMap, 'L'),
+          heardMap: { ...hearingState.heardMap }
+        });
+      }
+      document.getElementById('hearing-result-card').style.display = 'block';
+      const prevWrap = document.getElementById('prev-overlay-wrap');
+      if (hearingState.lastPrevRecord) {
+        prevWrap.style.display = 'flex';
+        document.getElementById('prev-audiogram-date').textContent = formatDateTime(hearingState.lastPrevRecord.date);
+        document.getElementById('chk-show-prev-audiogram').checked = true;
+      } else prevWrap.style.display = 'none';
+      renderHearingSummary(); redrawMainAudiogram();
+    }
+
+    function renderHearingSummary() {
+      const avgR = calcFourToneAvgFromMap(hearingState.heardMap, 'R');
+      const avgL = calcFourToneAvgFromMap(hearingState.heardMap, 'L');
+      const prevR = hearingState.lastPrevRecord ? hearingState.lastPrevRecord.avgR : null;
+      const prevL = hearingState.lastPrevRecord ? hearingState.lastPrevRecord.avgL : null;
+      document.getElementById('hearing-eval-summary').innerHTML = `<div class="form-grid">
+        <div class="result-box" style="border-color:var(--right-ear);"><div style="font-weight:900; color:var(--right-ear);">右耳 (R ○) 4分法平均</div><div class="result-highlight" style="color:var(--right-ear);">${avgR !== null ? avgR.toFixed(1) + ' dB' : '—'}</div><div class="muted">${evalHearingGrade(avgR)}</div>${buildHearingDiffBadge(avgR, prevR)}</div>
+        <div class="result-box" style="border-color:var(--left-ear);"><div style="font-weight:900; color:var(--left-ear);">左耳 (L ×) 4分法平均</div><div class="result-highlight" style="color:var(--left-ear);">${avgL !== null ? avgL.toFixed(1) + ' dB' : '—'}</div><div class="muted">${evalHearingGrade(avgL)}</div>${buildHearingDiffBadge(avgL, prevL)}</div>
+      </div>`;
+      const prevMap = hearingState.lastPrevRecord ? hearingState.lastPrevRecord.heardMap : null;
+      let html = '<table><thead><tr><th>耳</th>' + FREQ_FULL.map(f => `<th>${f}Hz</th>`).join('') + '</tr></thead><tbody>';
+      ['R', 'L'].forEach(ear => {
+        html += `<tr><td><strong style="color:var(--${ear === 'R' ? 'right' : 'left'}-ear)">${ear === 'R' ? '右耳 (○)' : '左耳 (×)'}</strong></td>`;
+        FREQ_FULL.forEach(f => {
+          const val = hearingState.heardMap[`${ear}_${f}`];
+          const pVal = prevMap ? prevMap[`${ear}_${f}`] : undefined;
+          const text = val === undefined ? '—' : (val > 80 ? '80<' : `${val}dB`);
+          const sub = (val !== undefined && pVal !== undefined) ? `<div style="font-size:0.74rem;color:var(--muted-color);">(前回比 ${val - pVal === 0 ? '±0' : (val - pVal > 0 ? '+' + (val - pVal) : val - pVal)})</div>` : '';
+          html += `<td><strong>${text}</strong>${sub}</td>`;
+        });
+        html += '</tr>';
+      });
+      document.getElementById('hearing-table-wrap').innerHTML = html + '</tbody></table>';
+    }
+
+    function drawAudiogramToCanvas(canvasEl, currentMap, prevMap = null, titleText = '標準純音オージオグラム (気導・相対dB HL)') {
+      const ctx = canvasEl.getContext('2d'), W = canvasEl.width, H = canvasEl.height;
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+      const padL = 76, padR = 34, padT = 62, padB = 58, plotW = W - padL - padR, plotH = H - padT - padB;
+      ctx.fillStyle = '#111827'; ctx.font = 'bold 17px sans-serif'; ctx.textAlign = 'left'; ctx.fillText(titleText, padL, 26);
+      const yOfDb = (db) => padT + ((db + 10) / 100) * plotH;
+      ctx.fillStyle = 'rgba(27, 122, 55, 0.09)'; ctx.fillRect(padL, yOfDb(-10), plotW, yOfDb(25) - yOfDb(-10));
+      ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      for (let db = -10; db <= 90; db += 10) {
+        const y = yOfDb(db);
+        ctx.strokeStyle = db === 0 ? '#555' : '#cbd5e1'; ctx.lineWidth = db === 0 ? 1.8 : 1;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
+        ctx.fillStyle = '#222'; ctx.fillText(`${db}`, padL - 10, y);
+      }
+      ctx.save(); ctx.translate(22, padT + plotH / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.font = 'bold 14px sans-serif'; ctx.fillText('聴力レベル (dB)', 0, 0); ctx.restore();
+      const xOfIdx = (i) => padL + (i / (FREQ_FULL.length - 1)) * plotW;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      FREQ_FULL.forEach((f, i) => {
+        const x = xOfIdx(i);
+        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + plotH); ctx.stroke();
+        ctx.fillStyle = '#111'; ctx.font = 'bold 13px sans-serif'; ctx.fillText(`${f}`, x, padT + plotH + 10);
+      });
+      ctx.font = 'bold 14px sans-serif'; ctx.fillText('周波数 (Hz)', padL + plotW / 2, padT + plotH + 34);
+      ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2; ctx.strokeRect(padL, padT, plotW, plotH);
+
+      function plotEar(map, ear, color, dashed, isPrev) {
+        if (!map) return;
+        const pts = [];
+        FREQ_FULL.forEach((f, i) => { if (map[`${ear}_${f}`] !== undefined) pts.push({ x: xOfIdx(i), y: yOfDb(Math.min(map[`${ear}_${f}`], 85)) }); });
+        if (!pts.length) return;
+        ctx.save(); ctx.globalAlpha = isPrev ? 0.35 : 1;
+        if (pts.length > 1) {
+          ctx.strokeStyle = color; ctx.lineWidth = isPrev ? 2 : 3;
+          ctx.setLineDash(isPrev ? [4, 4] : (dashed ? [8, 6] : []));
+          ctx.beginPath(); pts.forEach((p, idx) => idx ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.stroke();
+        }
+        ctx.setLineDash([]);
+        pts.forEach(p => {
+          ctx.strokeStyle = color; ctx.lineWidth = isPrev ? 2 : 3; const r = isPrev ? 5 : 8;
+          if (ear === 'R') { ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); ctx.stroke(); }
+          else { ctx.beginPath(); ctx.moveTo(p.x - r, p.y - r); ctx.lineTo(p.x + r, p.y + r); ctx.moveTo(p.x + r, p.y - r); ctx.lineTo(p.x - r, p.y + r); ctx.stroke(); }
+        });
+        ctx.restore();
+      }
+      if (prevMap) { plotEar(prevMap, 'R', '#d32f2f', false, true); plotEar(prevMap, 'L', '#1565c0', true, true); }
+      plotEar(currentMap, 'R', '#d32f2f', false, false); plotEar(currentMap, 'L', '#1565c0', true, false);
+      ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#d32f2f'; ctx.fillText('○ 右耳(今回)', W - padR - (prevMap ? 210 : 105), 44);
+      ctx.fillStyle = '#1565c0'; ctx.fillText('× 左耳(今回)', W - padR - (prevMap ? 105 : 0), 44);
+      if (prevMap) { ctx.fillStyle = '#64748b'; ctx.fillText('薄線：前回', W - padR, 44); }
+    }
+
+    function redrawMainAudiogram() {
+      const showPrev = document.getElementById('chk-show-prev-audiogram').checked;
+      drawAudiogramToCanvas(document.getElementById('audiogram-canvas'), hearingState.heardMap, (showPrev && hearingState.lastPrevRecord) ? hearingState.lastPrevRecord.heardMap : null);
+    }
+
+    document.getElementById('chk-show-prev-audiogram').addEventListener('change', redrawMainAudiogram);
+    document.getElementById('btn-start-hearing').addEventListener('click', startHearingTest);
+    document.getElementById('btn-heard').addEventListener('click', handleHeardClick);
+    document.getElementById('btn-abort-hearing').addEventListener('click', () => { if (confirm('聴力検査を中止して最初の画面に戻りますか？')) finishHearingTest(true); });
+    document.getElementById('btn-retry-hearing').addEventListener('click', () => {
+      document.getElementById('hearing-result-card').style.display = 'none';
+      document.getElementById('hearing-cal-card').style.display = 'block';
+      document.getElementById('hearing-setup-card').style.display = 'block';
+    });
+    document.getElementById('btn-download-audiogram').addEventListener('click', () => {
+      const link = document.createElement('a'); link.download = `audiogram_${new Date().toISOString().slice(0, 10)}.png`;
+      link.href = document.getElementById('audiogram-canvas').toDataURL('image/png'); link.click();
+    });
+
+    /* ============================================================
+       5. 色覚チェック（仮性同色表風ドット生成 + D-15風色相配列）
+       ============================================================ */
+    const COLOR_PLATE_DEFS = [
+      { id: 'ctrl', category: 'control', label: '練習用（対照表）', digitsPool: ['12', '8', '15'],
+        bg: ['#5c7a89', '#6d8a96', '#4f6b7a', '#7c96a1'], fg: ['#e86a33', '#f08044', '#d95826', '#e69138'] },
+      { id: 'rg1', category: 'rg', label: '赤緑系チェック 1/5', digitsPool: ['74', '29', '45'],
+        bg: ['#7f8f54', '#8fa064', '#6d7c46', '#a1ab74', '#969f68'], fg: ['#d46a4a', '#c45c3e', '#df7c5b', '#bd6b4b', '#e08a62'] },
+      { id: 'rg2', category: 'rg', label: '赤緑系チェック 2/5', digitsPool: ['6', '5', '3'],
+        bg: ['#c97c63', '#b86c54', '#d68c72', '#ad6a56', '#cc8469'], fg: ['#7b9454', '#6c8547', '#8ca364', '#75874d', '#96ad70'] },
+      { id: 'rg3', category: 'rg', label: '赤緑系チェック 3/5（1型寄り）', digitsPool: ['42', '26', '96'],
+        bg: ['#7c8075', '#8a8d82', '#6d7066', '#949284'], fg: ['#b54a5a', '#a83e4e', '#c25c6b', '#9f4654'] },
+      { id: 'rg4', category: 'rg', label: '赤緑系チェック 4/5（2型寄り）', digitsPool: ['7', '2', '9'],
+        bg: ['#838c84', '#747d76', '#919991', '#68706a'], fg: ['#b9848f', '#aa7681', '#c4929c', '#a37a84'] },
+      { id: 'rg5', category: 'rg', label: '赤緑系チェック 5/5', digitsPool: ['16', '73', '57'],
+        bg: ['#9ea362', '#8e9453', '#adb270', '#83894c'], fg: ['#c96f53', '#ba6045', '#d67f62', '#b05b42'] },
+      { id: 'by1', category: 'by', label: '青黄系チェック 1/2（3型寄り）', digitsPool: ['5', '3', '8'],
+        bg: ['#598f9e', '#4d8190', '#659bad', '#467685'], fg: ['#5e7eb5', '#5272a8', '#6a8bc2', '#4a689c'] },
+      { id: 'by2', category: 'by', label: '青黄系チェック 2/2（3型寄り）', digitsPool: ['4', '6', '9'],
+        bg: ['#9e8bb0', '#8f7ca0', '#ab99bd', '#867496'], fg: ['#c2b06b', '#b5a35f', '#cebc78', '#ad9b58'] }
+    ];
+
+    const D15_CAPS = [
+      { idx: 0, label: '基準', color: 'hsl(215, 52%, 58%)' },
+      { idx: 1, label: '1', color: 'hsl(240, 50%, 58%)' },
+      { idx: 2, label: '2', color: 'hsl(270, 48%, 58%)' },
+      { idx: 3, label: '3', color: 'hsl(300, 46%, 58%)' },
+      { idx: 4, label: '4', color: 'hsl(330, 52%, 58%)' },
+      { idx: 5, label: '5', color: 'hsl(0, 52%, 58%)' },
+      { idx: 6, label: '6', color: 'hsl(30, 54%, 58%)' },
+      { idx: 7, label: '7', color: 'hsl(60, 50%, 58%)' },
+      { idx: 8, label: '8', color: 'hsl(92, 46%, 58%)' },
+      { idx: 9, label: '9', color: 'hsl(132, 44%, 58%)' },
+      { idx: 10, label: '10', color: 'hsl(174, 48%, 58%)' }
+    ];
+
+    const colorState = {
+      course: 'both',
+      plateQueue: [],
+      plateIndex: 0,
+      plateResults: [],
+      d15Order: [],
+      d15Pool: [],
+      d15Analysis: null
+    };
+
+    function jitterColor(hex, amt = 10) {
+      const n = parseInt(hex.slice(1), 16);
+      const r = Math.min(255, Math.max(0, ((n >> 16) & 255) + Math.floor((Math.random() - 0.5) * 2 * amt)));
+      const g = Math.min(255, Math.max(0, ((n >> 8) & 255) + Math.floor((Math.random() - 0.5) * 2 * amt)));
+      const b = Math.min(255, Math.max(0, (n & 255) + Math.floor((Math.random() - 0.5) * 2 * amt)));
+      return `rgb(${r},${g},${b})`;
+    }
+
+    function renderPseudoPlate(canvas, digits, fgPalette, bgPalette) {
+      const W = canvas.width, H = canvas.height, cx = W / 2, cy = H / 2, R = 158;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+
+      // オフスクリーンへ太字数字を描画してマスク判定
+      const off = document.createElement('canvas'); off.width = W; off.height = H;
+      const octx = off.getContext('2d');
+      octx.fillStyle = '#000'; octx.fillRect(0, 0, W, H);
+      octx.fillStyle = '#fff'; octx.textAlign = 'center'; octx.textBaseline = 'middle';
+      octx.font = digits.length === 1
+        ? '900 205px "Arial Black", "Hiragino Kaku Gothic ProN", sans-serif'
+        : '900 142px "Arial Black", "Hiragino Kaku Gothic ProN", sans-serif';
+      octx.fillText(digits, cx, cy + 4);
+      const maskData = octx.getImageData(0, 0, W, H).data;
+
+      function sampleHit(x, y) {
+        const ix = Math.min(W - 1, Math.max(0, Math.round(x)));
+        const iy = Math.min(H - 1, Math.max(0, Math.round(y)));
+        return maskData[(iy * W + ix) * 4] > 128;
+      }
+
+      const circles = [];
+      const tiers = [
+        { rMin: 9.5, rMax: 12, tries: 900 },
+        { rMin: 7.0, rMax: 9.5, tries: 1300 },
+        { rMin: 5.0, rMax: 7.0, tries: 1800 },
+        { rMin: 3.6, rMax: 5.0, tries: 2000 }
+      ];
+
+      for (const tier of tiers) {
+        for (let t = 0; t < tier.tries; t++) {
+          const r = tier.rMin + Math.random() * (tier.rMax - tier.rMin);
+          const ang = Math.random() * Math.PI * 2;
+          const dist = Math.sqrt(Math.random()) * (R - r - 2);
+          const x = cx + Math.cos(ang) * dist;
+          const y = cy + Math.sin(ang) * dist;
+
+          // 重なり判定
+          let overlap = false;
+          for (let i = 0; i < circles.length; i++) {
+            const c = circles[i];
+            const dx = x - c.x, dy = y - c.y, md = r + c.r + 1.1;
+            if (dx * dx + dy * dy < md * md) { overlap = true; break; }
+          }
+          if (overlap) continue;
+
+          // 輪郭のシャープネス確保（5点サンプリング）
+          const o = r * 0.65;
+          const hits = (sampleHit(x, y) ? 1 : 0) + (sampleHit(x + o, y) ? 1 : 0) + (sampleHit(x - o, y) ? 1 : 0) + (sampleHit(x, y + o) ? 1 : 0) + (sampleHit(x, y - o) ? 1 : 0);
+          if (r > 5.8 && hits > 0 && hits < 5) continue;
+
+          const isFg = hits >= 3;
+          const palette = isFg ? fgPalette : bgPalette;
+          const color = jitterColor(palette[Math.floor(Math.random() * palette.length)], 11);
+          circles.push({ x, y, r, color });
+        }
+      }
+
+      for (const c of circles) {
+        ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+        ctx.fillStyle = c.color; ctx.fill();
+      }
+    }
+
+    function startColorCheck() {
+      colorState.course = document.getElementById('color-course').value;
+      colorState.plateResults = []; colorState.d15Analysis = null;
+      document.getElementById('color-setup-card').style.display = 'none';
+      document.getElementById('color-result-card').style.display = 'none';
+      document.body.classList.add('mode-color-active');
+      brightnessState.activeContext = 'color'; applyBrightness(); setWakeLock(true);
+
+      if (colorState.course === 'd15') {
+        startD15Phase();
+      } else {
+        colorState.plateQueue = COLOR_PLATE_DEFS.map(def => ({
+          ...def,
+          target: def.digitsPool[Math.floor(Math.random() * def.digitsPool.length)]
+        }));
+        colorState.plateIndex = 0;
+        document.getElementById('color-plates-card').style.display = 'block';
+        renderCurrentColorPlate();
+      }
+    }
+
+    function buildPlateChoices(correctStr) {
+      const len = correctStr.length;
+      const set = new Set([correctStr]);
+      const pool1 = ['2', '3', '4', '5', '6', '7', '8', '9'];
+      const pool2 = ['12', '15', '16', '26', '29', '42', '45', '57', '73', '74', '96', '38', '64'];
+      const src = len === 1 ? pool1 : pool2;
+      while (set.size < 4) {
+        const pick = src[Math.floor(Math.random() * src.length)];
+        set.add(pick);
+      }
+      return shuffle(Array.from(set));
+    }
+
+    function renderCurrentColorPlate() {
+      const q = colorState.plateQueue[colorState.plateIndex];
+      document.getElementById('c-plate-progress').textContent = `問題 ${colorState.plateIndex + 1} / ${colorState.plateQueue.length}`;
+      document.getElementById('c-plate-type-label').textContent = q.label;
+      renderPseudoPlate(document.getElementById('color-plate-canvas'), q.target, q.fg, q.bg);
+
+      const grid = document.getElementById('color-choice-grid'); grid.innerHTML = '';
+      buildPlateChoices(q.target).forEach(opt => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'choice-btn'; b.textContent = opt;
+        b.addEventListener('click', () => handleColorPlateAnswer(opt));
+        grid.appendChild(b);
+      });
+      const unk = document.createElement('button');
+      unk.type = 'button'; unk.className = 'choice-btn unknown-btn'; unk.textContent = '読めない・わからない';
+      unk.addEventListener('click', () => handleColorPlateAnswer('読めない'));
+      grid.appendChild(unk);
+    }
+
+    function handleColorPlateAnswer(answer) {
+      const q = colorState.plateQueue[colorState.plateIndex];
+      colorState.plateResults.push({ id: q.id, category: q.category, label: q.label, target: q.target, answer, correct: answer === q.target });
+      colorState.plateIndex++;
+      if (colorState.plateIndex < colorState.plateQueue.length) {
+        renderCurrentColorPlate();
+      } else {
+        document.getElementById('color-plates-card').style.display = 'none';
+        if (colorState.course === 'both') startD15Phase();
+        else finishColorCheck(false);
+      }
+    }
+
+    function startD15Phase() {
+      colorState.d15Order = [];
+      colorState.d15Pool = shuffle(D15_CAPS.slice(1).map(c => c.idx));
+      document.getElementById('color-d15-card').style.display = 'block';
+      renderD15UI();
+    }
+
+    function renderD15UI() {
+      const slotsEl = document.getElementById('d15-slots-wrap'); slotsEl.innerHTML = '';
+      // 固定アンカー
+      const anchor = document.createElement('div');
+      anchor.className = 'd15-cap anchor'; anchor.style.backgroundColor = D15_CAPS[0].color;
+      anchor.innerHTML = '<span style="background:rgba(255,255,255,0.8);padding:2px 5px;border-radius:6px;">基準</span>';
+      slotsEl.appendChild(anchor);
+
+      for (let i = 0; i < 10; i++) {
+        const capIdx = colorState.d15Order[i];
+        const div = document.createElement('div');
+        if (capIdx !== undefined) {
+          div.className = 'd15-cap'; div.style.backgroundColor = D15_CAPS[capIdx].color;
+          div.innerHTML = `<span style="background:rgba(255,255,255,0.82);padding:2px 6px;border-radius:6px;">${i + 1}番</span>`;
+          div.title = 'タップで戻す';
+          div.addEventListener('click', () => {
+            colorState.d15Order.splice(i, 1);
+            colorState.d15Pool.push(capIdx);
+            renderD15UI();
+          });
+        } else {
+          div.className = 'd15-cap empty-slot';
+          div.textContent = `${i + 1}`;
+        }
+        slotsEl.appendChild(div);
+      }
+
+      const poolEl = document.getElementById('d15-pool-wrap'); poolEl.innerHTML = '';
+      colorState.d15Pool.forEach(capIdx => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'd15-cap'; b.style.backgroundColor = D15_CAPS[capIdx].color;
+        b.style.width = '100%';
+        b.setAttribute('aria-label', '色タイルを選ぶ');
+        b.addEventListener('click', () => {
+          const pos = colorState.d15Pool.indexOf(capIdx);
+          if (pos !== -1) {
+            colorState.d15Pool.splice(pos, 1);
+            colorState.d15Order.push(capIdx);
+            renderD15UI();
+          }
+        });
+        poolEl.appendChild(b);
+      });
+
+      document.getElementById('d15-remain-count').textContent = colorState.d15Pool.length;
+      document.getElementById('btn-d15-submit').disabled = colorState.d15Order.length < 10;
+    }
+
+    function analyzeD15(order) {
+      const seq = [0, ...order];
+      let errorSum = 0, majorCross = 0, rgCross = 0, byCross = 0;
+      for (let i = 1; i < seq.length; i++) {
+        const a = seq[i - 1], b = seq[i], d = Math.abs(b - a);
+        errorSum += Math.max(0, d - 1);
+        if (d >= 3) {
+          majorCross++;
+          const lo = Math.min(a, b), hi = Math.max(a, b);
+          if ((lo >= 3 && lo <= 6 && hi >= 7 && hi <= 10) || (lo === 4 && hi >= 8)) rgCross++;
+          else if ((lo <= 2 && hi >= 6) || (lo >= 1 && lo <= 3 && hi >= 7)) byCross++;
+        }
+      }
+      let pattern = '安定した色相識別';
+      if (majorCross >= 2) {
+        if (rgCross > byCross) pattern = '赤緑系の混同傾向（1型・2型寄り）';
+        else if (byCross > rgCross) pattern = '青黄系の混同傾向（3型寄り）';
+        else pattern = '複数の色相で混同傾向';
+      } else if (errorSum >= 4) {
+        pattern = '一部に軽微な順序の入れ替わり';
+      }
+      return { seq, errorSum, majorCross, rgCross, byCross, pattern };
+    }
+
+    function drawD15Chart(canvas, seq) {
+      const ctx = canvas.getContext('2d'), W = canvas.width, H = canvas.height;
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+      const cx = W / 2, cy = H / 2 + 12, R = 152;
+      ctx.fillStyle = '#111'; ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('色相配列チャート（D-15風プロット）', cx, 26);
+
+      // 参照円
+      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+
+      const coords = D15_CAPS.map((cap, i) => {
+        const ang = (i / D15_CAPS.length) * Math.PI * 2 - Math.PI / 2;
+        return { x: cx + Math.cos(ang) * R, y: cy + Math.sin(ang) * R, lx: cx + Math.cos(ang) * (R + 28), ly: cy + Math.sin(ang) * (R + 28), cap };
+      });
+
+      // ユーザー配列の線
+      ctx.strokeStyle = '#0f52ba'; ctx.lineWidth = 3;
+      ctx.beginPath();
+      seq.forEach((capIdx, k) => {
+        const p = coords[capIdx];
+        if (k === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+      });
+      ctx.stroke();
+
+      // ノード描画
+      coords.forEach(p => {
+        ctx.beginPath(); ctx.arc(p.x, p.y, 13, 0, Math.PI * 2);
+        ctx.fillStyle = p.cap.color; ctx.fill();
+        ctx.lineWidth = p.cap.idx === 0 ? 3.5 : 2; ctx.strokeStyle = '#111'; ctx.stroke();
+        ctx.fillStyle = '#111'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(p.cap.label, p.lx, p.ly);
+      });
+    }
+
+    function evalColorOverall(plateResults, d15Analysis) {
+      const ctrl = plateResults.filter(r => r.category === 'control');
+      const rg = plateResults.filter(r => r.category === 'rg');
+      const by = plateResults.filter(r => r.category === 'by');
+      const ctrlOk = ctrl.every(r => r.correct);
+      const rgScore = rg.filter(r => r.correct).length;
+      const byScore = by.filter(r => r.correct).length;
+
+      if (plateResults.length > 0 && !ctrlOk) return '環境確認が必要（練習問題で誤答あり：明るさ・画面設定を確認）';
+      const rgFlag = rg.length > 0 && rgScore <= 3;
+      const byFlag = by.length > 0 && byScore === 0;
+      const d15Flag = d15Analysis && d15Analysis.majorCross >= 2;
+      if (rgFlag && byFlag) return '複数の色域で見分けにくさの可能性（眼科相談目安）';
+      if (rgFlag) return '赤緑系（1型・2型）の色覚特性の可能性あり';
+      if (byFlag) return '青黄系（3型）の色覚特性の可能性あり';
+      if (d15Flag) return `色相配列で「${d15Analysis.pattern}」`;
+      return '一般色覚の範囲内の目安（良好）';
+    }
+
+    function finishColorCheck(aborted) {
+      document.body.classList.remove('mode-color-active');
+      brightnessState.activeContext = 'idle'; applyBrightness(); setWakeLock(false);
+      document.getElementById('color-plates-card').style.display = 'none';
+      document.getElementById('color-d15-card').style.display = 'none';
+      if (aborted) { document.getElementById('color-setup-card').style.display = 'block'; return; }
+
+      const rgArr = colorState.plateResults.filter(r => r.category === 'rg');
+      const byArr = colorState.plateResults.filter(r => r.category === 'by');
+      const rgCorrect = rgArr.filter(r => r.correct).length;
+      const byCorrect = byArr.filter(r => r.correct).length;
+      const overallText = evalColorOverall(colorState.plateResults, colorState.d15Analysis);
+      const prevList = loadHistory(STORAGE_KEY_COLOR);
+      const prev = prevList.length > 0 ? prevList[0] : null;
+
+      saveHistoryItem(STORAGE_KEY_COLOR, {
+        id: 'c_' + Date.now(), date: new Date().toISOString(), course: colorState.course,
+        rgCorrect, rgTotal: rgArr.length, byCorrect, byTotal: byArr.length,
+        d15Error: colorState.d15Analysis ? colorState.d15Analysis.errorSum : null,
+        d15Pattern: colorState.d15Analysis ? colorState.d15Analysis.pattern : null,
+        summary: overallText
+      });
+
+      document.getElementById('color-result-card').style.display = 'block';
+      let sumHtml = `<div class="result-box" style="margin-bottom:14px;"><div style="font-weight:900;">総合判定目安</div><div class="result-highlight" style="font-size:1.3rem;">${overallText}</div></div><div class="form-grid">`;
+      if (rgArr.length > 0) {
+        const diffRg = (prev && prev.rgTotal > 0) ? (rgCorrect - prev.rgCorrect) : null;
+        const badge = diffRg === null ? '<div class="diff-badge diff-same">初回記録</div>' : (diffRg === 0 ? `<div class="diff-badge diff-same">前回と同じ (${prev.rgCorrect}/${prev.rgTotal})</div>` : (diffRg > 0 ? `<div class="diff-badge diff-better">前回比 ＋${diffRg}</div>` : `<div class="diff-badge diff-worse">前回比 ${diffRg}</div>`));
+        sumHtml += `<div class="result-box"><div style="font-weight:900;">赤緑系（1・2型）一致</div><div class="result-highlight">${rgCorrect} / ${rgArr.length}</div>${badge}</div>`;
+      }
+      if (byArr.length > 0) {
+        const diffBy = (prev && prev.byTotal > 0) ? (byCorrect - prev.byCorrect) : null;
+        const badge = diffBy === null ? '<div class="diff-badge diff-same">初回記録</div>' : (diffBy === 0 ? `<div class="diff-badge diff-same">前回と同じ (${prev.byCorrect}/${prev.byTotal})</div>` : (diffBy > 0 ? `<div class="diff-badge diff-better">前回比 ＋${diffBy}</div>` : `<div class="diff-badge diff-worse">前回比 ${diffBy}</div>`));
+        sumHtml += `<div class="result-box"><div style="font-weight:900;">青黄系（3型）一致</div><div class="result-highlight">${byCorrect} / ${byArr.length}</div>${badge}</div>`;
+      }
+      if (colorState.d15Analysis) {
+        const dErr = colorState.d15Analysis.errorSum;
+        const badge = (prev && prev.d15Error !== null) ? (dErr === prev.d15Error ? '<div class="diff-badge diff-same">前回と同値</div>' : (dErr < prev.d15Error ? `<div class="diff-badge diff-better">前回 ${prev.d15Error} → 改善</div>` : `<div class="diff-badge diff-worse">前回 ${prev.d15Error} → 誤差増</div>`)) : '<div class="diff-badge diff-same">初回記録</div>';
+        sumHtml += `<div class="result-box"><div style="font-weight:900;">色相配列 誤差指数</div><div class="result-highlight">${dErr}</div><div class="muted">${colorState.d15Analysis.pattern}（0が理想）</div>${badge}</div>`;
+      }
+      document.getElementById('color-result-summary').innerHTML = sumHtml + '</div>';
+
+      const chartBox = document.getElementById('color-d15-chart-box');
+      if (colorState.d15Analysis) {
+        chartBox.style.display = 'block';
+        drawD15Chart(document.getElementById('d15-result-canvas'), colorState.d15Analysis.seq);
+      } else chartBox.style.display = 'none';
+
+      if (colorState.plateResults.length > 0) {
+        let html = '<table><thead><tr><th>表の種類</th><th>正解</th><th>あなたの回答</th><th>判定</th></tr></thead><tbody>';
+        colorState.plateResults.forEach(r => {
+          html += `<tr><td>${r.label}</td><td><strong>${r.target}</strong></td><td>${r.answer}</td><td style="font-weight:900;color:${r.correct ? 'var(--success)' : 'var(--danger)'}">${r.correct ? '一致 ○' : '不一致 ×'}</td></tr>`;
+        });
+        document.getElementById('color-result-detail').innerHTML = html + '</tbody></table>';
+      } else document.getElementById('color-result-detail').innerHTML = '';
+    }
+
+    document.getElementById('btn-start-color').addEventListener('click', startColorCheck);
+    document.getElementById('btn-d15-reset').addEventListener('click', () => { colorState.d15Order = []; colorState.d15Pool = shuffle(D15_CAPS.slice(1).map(c => c.idx)); renderD15UI(); });
+    document.getElementById('btn-d15-submit').addEventListener('click', () => { colorState.d15Analysis = analyzeD15(colorState.d15Order); finishColorCheck(false); });
+    document.getElementById('btn-abort-color-1').addEventListener('click', () => { if (confirm('色覚チェックを中止しますか？')) finishColorCheck(true); });
+    document.getElementById('btn-abort-color-2').addEventListener('click', () => { if (confirm('色覚チェックを中止しますか？')) finishColorCheck(true); });
+    document.getElementById('btn-retry-color').addEventListener('click', () => {
+      document.getElementById('color-result-card').style.display = 'none';
+      document.getElementById('color-setup-card').style.display = 'block';
+    });
+
+    /* ============================================================
+       6. 認知機能テスト（30点満点・7項目）
+       ============================================================ */
+    const WORD_SETS = [
+      [{ word: '桜', cat: '花・植物' }, { word: '電車', cat: '乗り物' }, { word: '時計', cat: '時間を知る道具' }],
+      [{ word: 'りんご', cat: '果物・食べ物' }, { word: 'ねこ', cat: '動物' }, { word: '鍵', cat: 'ドアに使う道具' }],
+      [{ word: 'ひまわり', cat: '花・植物' }, { word: '自転車', cat: '乗り物' }, { word: '新聞', cat: '毎日読むもの' }]
+    ];
+    const DISTRACTOR_WORDS = ['富士山', 'えんぴつ', '電話', '鍋', '帽子', '靴', '橋', '傘', '窓', '机', '本', '魚', '雲', '鏡', '扇風機'];
+    const CLOCK_PRESETS = [
+      { h: 10, m: 10 }, { h: 2, m: 45 }, { h: 8, m: 20 }, { h: 4, m: 35 },
+      { h: 11, m: 15 }, { h: 7, m: 50 }, { h: 1, m: 40 }, { h: 5, m: 25 }
+    ];
+
+    const cogState = {
+      step: 0, // 0..6
+      active: false,
+      wordSet: [],
+      wordChoices: [],
+      scores: { orientation: 0, immediate: 0, calc: 0, span: 0, tmt: 0, delayed: 0, clock: 0 },
+      calcStep: 0, calcPrevVal: 100, calcInput: '',
+      spanIndex: 0, spanQuestions: [], spanInput: '', spanTimer: null,
+      tmtNext: 1, tmtStartMs: 0, tmtErrors: 0, tmtSeconds: 0,
+      delayedPicked: [], delayedFreeHits: [], delayedHintUsed: false,
+      clockIndex: 0, clockQuestions: []
+    };
+
+    function getSeasonFromMonth(m) {
+      if (m >= 3 && m <= 5) return '春';
+      if (m >= 6 && m <= 8) return '夏';
+      if (m >= 9 && m <= 11) return '秋';
+      return '冬';
+    }
+
+    function startCogTest() {
+      stopSpeech();
+      if (cogState.spanTimer) clearTimeout(cogState.spanTimer);
+      cogState.active = true;
+      cogState.step = 0;
+      cogState.scores = { orientation: 0, immediate: 0, calc: 0, span: 0, tmt: 0, delayed: 0, clock: 0 };
+      cogState.wordSet = WORD_SETS[Math.floor(Math.random() * WORD_SETS.length)];
+      const targets = cogState.wordSet.map(x => x.word);
+      cogState.wordChoices = shuffle([...targets, ...shuffle(DISTRACTOR_WORDS).slice(0, 6)]);
+      cogState.calcStep = 0; cogState.calcPrevVal = 100; cogState.calcInput = '';
+      cogState.spanQuestions = [
+        { mode: '順唱（そのまま）', digits: makeDigits(3) },
+        { mode: '順唱（そのまま）', digits: makeDigits(4) },
+        { mode: '逆唱（後ろから逆順）', digits: makeDigits(3) },
+        { mode: '逆唱（後ろから逆順）', digits: makeDigits(4) }
+      ];
+      cogState.spanIndex = 0; cogState.spanInput = '';
+      cogState.tmtNext = 1; cogState.tmtErrors = 0; cogState.tmtSeconds = 0;
+      cogState.delayedPicked = []; cogState.delayedFreeHits = []; cogState.delayedHintUsed = false;
+      cogState.clockQuestions = shuffle(CLOCK_PRESETS).slice(0, 3); cogState.clockIndex = 0;
+
+      document.getElementById('cog-setup-card').style.display = 'none';
+      document.getElementById('cog-result-card').style.display = 'none';
+      document.getElementById('cog-test-card').style.display = 'block';
+      setWakeLock(true);
+      renderCogStep();
+    }
+
+    function makeDigits(n) {
+      const pool = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
+      return shuffle(pool).slice(0, n);
+    }
+
+    function renderCogStep() {
+      stopSpeech();
+      const names = ['見当識（日付・季節）', '即時記憶（3つの言葉）', '計算（連続引き算）', '数唱（順唱・逆唱）', '注意・処理速度（1〜12早押し）', '遅延再生（覚えた言葉の確認）', '時計読み（視空間認知）'];
+      document.getElementById('cog-step-label').textContent = `ステップ ${cogState.step + 1} / 7`;
+      document.getElementById('cog-domain-label').textContent = names[cogState.step];
+      document.getElementById('cog-progress-bar').style.width = `${(cogState.step / 7) * 100}%`;
+      const stage = document.getElementById('cog-stage');
+      stage.innerHTML = '';
+
+      if (cogState.step === 0) renderCogOrientation(stage);
+      else if (cogState.step === 1) renderCogImmediate(stage);
+      else if (cogState.step === 2) renderCogCalc(stage);
+      else if (cogState.step === 3) renderCogSpan(stage);
+      else if (cogState.step === 4) renderCogTMT(stage);
+      else if (cogState.step === 5) renderCogDelayed(stage);
+      else if (cogState.step === 6) renderCogClock(stage);
+    }
+
+    /* 1. 見当識 (5点) */
+    function renderCogOrientation(stage) {
+      const nowYear = new Date().getFullYear();
+      let yOpts = '';
+      for (let y = nowYear - 2; y <= nowYear + 2; y++) {
+        const reiwa = y >= 2019 ? `（令和${y - 2018}年）` : '';
+        yOpts += `<option value="${y}">${y}年${reiwa}</option>`;
+      }
+      let mOpts = ''; for (let m = 1; m <= 12; m++) mOpts += `<option value="${m}">${m}月</option>`;
+      let dOpts = ''; for (let d = 1; d <= 31; d++) dOpts += `<option value="${d}">${d}日</option>`;
+      const wDays = ['日曜日', '月曜日', '火曜日', '水曜日', '木曜日', '金曜日', '土曜日'];
+      const wOpts = wDays.map((w, i) => `<option value="${i}">${w}</option>`).join('');
+      const sOpts = ['春', '夏', '秋', '冬'].map(s => `<option value="${s}">${s}</option>`).join('');
+
+      stage.innerHTML = `
+        <div class="cog-prompt-box">
+          <p style="font-size:1.12rem;font-weight:900;margin-bottom:6px;">今日の日付・曜日・季節を選んでください</p>
+          <p class="muted">カレンダーや時計を見ずに思い出してお答えください</p>
+          <button type="button" class="pill-btn" onclick="speakText('今日の日付、曜日、季節を選んでください')">🔊 問題を読む</button>
+        </div>
+        <div class="form-grid">
+          <div class="form-group"><label>今年は？</label><select id="cog-ori-y"><option value="">選んでください</option>${yOpts}</select></div>
+          <div class="form-group"><label>今月は？</label><select id="cog-ori-m"><option value="">選んでください</option>${mOpts}</select></div>
+          <div class="form-group"><label>今日は何日？</label><select id="cog-ori-d"><option value="">選んでください</option>${dOpts}</select></div>
+          <div class="form-group"><label>今日の曜日は？</label><select id="cog-ori-w"><option value="">選んでください</option>${wOpts}</select></div>
+          <div class="form-group"><label>今の季節の目安は？</label><select id="cog-ori-s"><option value="">選んでください</option>${sOpts}</select></div>
+        </div>
+        <div class="btn-row"><button type="button" class="btn btn-primary btn-block" id="btn-cog-ori-next">次へ進む</button></div>
+      `;
+      document.getElementById('btn-cog-ori-next').addEventListener('click', () => {
+        const now = new Date();
+        let sc = 0;
+        if (Number(document.getElementById('cog-ori-y').value) === now.getFullYear()) sc++;
+        if (Number(document.getElementById('cog-ori-m').value) === now.getMonth() + 1) sc++;
+        if (Number(document.getElementById('cog-ori-d').value) === now.getDate()) sc++;
+        if (document.getElementById('cog-ori-w').value !== '' && Number(document.getElementById('cog-ori-w').value) === now.getDay()) sc++;
+        if (document.getElementById('cog-ori-s').value === getSeasonFromMonth(now.getMonth() + 1)) sc++;
+        cogState.scores.orientation = sc;
+        cogState.step = 1; renderCogStep();
+      });
+    }
+
+    /* 2. 即時記憶 (3点) */
+    function renderCogImmediate(stage) {
+      const wordsStr = cogState.wordSet.map(x => x.word).join('、');
+      stage.innerHTML = `
+        <div class="cog-prompt-box">
+          <p style="font-size:1.12rem;font-weight:900;margin-bottom:6px;">下の3つの言葉を覚えてください</p>
+          <p class="muted">後でもう一度お聞きしますので、しっかり覚えてから次へ進んでください</p>
+          <button type="button" class="pill-btn" id="btn-speak-words">🔊 言葉を声で聞く</button>
+        </div>
+        <div class="word-cards-row">${cogState.wordSet.map(x => `<div class="word-card">${x.word}</div>`).join('')}</div>
+        <div class="btn-row"><button type="button" class="btn btn-primary btn-block" id="btn-imm-hide">覚えたので、次へ進む</button></div>
+      `;
+      document.getElementById('btn-speak-words').addEventListener('click', () => speakText(`覚えてください。${wordsStr}。`));
+      document.getElementById('btn-imm-hide').addEventListener('click', () => {
+        const picked = new Set();
+        stage.innerHTML = `
+          <div class="cog-prompt-box">
+            <p style="font-size:1.12rem;font-weight:900;">いま表示された「3つの言葉」をすべて選んでください</p>
+            <p class="muted">選択中：<strong id="imm-pick-count">0</strong> / 3 個</p>
+          </div>
+          <div class="word-pick-grid" id="imm-pick-grid"></div>
+          <div class="btn-row"><button type="button" class="btn btn-primary btn-block" id="btn-imm-submit">この選択で次へ進む</button></div>
+        `;
+        const grid = document.getElementById('imm-pick-grid');
+        cogState.wordChoices.forEach(w => {
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'word-pick-btn'; b.textContent = w;
+          b.addEventListener('click', () => {
+            if (picked.has(w)) { picked.delete(w); b.classList.remove('picked'); }
+            else if (picked.size < 3) { picked.add(w); b.classList.add('picked'); }
+            document.getElementById('imm-pick-count').textContent = picked.size;
+          });
+          grid.appendChild(b);
+        });
+        document.getElementById('btn-imm-submit').addEventListener('click', () => {
+          const targets = new Set(cogState.wordSet.map(x => x.word));
+          let sc = 0; picked.forEach(w => { if (targets.has(w)) sc++; });
+          cogState.scores.immediate = sc;
+          cogState.step = 2; renderCogStep();
+        });
+      });
+    }
+
+    /* 3. 計算 100-7 × 5回 (5点) */
+    function buildKeypad(onDigit, onClear, onOk) {
+      const wrap = document.createElement('div'); wrap.className = 'numpad';
+      ['7', '8', '9', '4', '5', '6', '1', '2', '3', 'C', '0', '決定'].forEach(k => {
+        const b = document.createElement('button'); b.type = 'button';
+        b.className = 'num-key' + (k === 'C' ? ' key-action' : (k === '決定' ? ' key-ok' : ''));
+        b.textContent = k === 'C' ? '消す' : k;
+        b.addEventListener('click', () => {
+          if (k === 'C') onClear();
+          else if (k === '決定') onOk();
+          else onDigit(k);
+        });
+        wrap.appendChild(b);
+      });
+      return wrap;
+    }
+
+    function renderCogCalc(stage) {
+      const promptMsg = cogState.calcStep === 0
+        ? '100 から 7 を引いた答えは？'
+        : `さきほどの答えから、さらに 7 を引いた答えは？`;
+      stage.innerHTML = `
+        <div class="cog-prompt-box">
+          <p style="font-size:1.15rem;font-weight:900;">${promptMsg}</p>
+          <p class="muted">第 ${cogState.calcStep + 1} 問 ／ 5問（暗算で数字を押して「決定」）</p>
+        </div>
+        <div class="keypad-display" id="calc-disp">${cogState.calcInput || ' '}</div>
+        <div id="calc-pad-host"></div>
+      `;
+      const disp = document.getElementById('calc-disp');
+      document.getElementById('calc-pad-host').appendChild(buildKeypad(
+        (d) => { if (cogState.calcInput.length < 3) { cogState.calcInput += d; disp.textContent = cogState.calcInput; } },
+        () => { cogState.calcInput = cogState.calcInput.slice(0, -1); disp.textContent = cogState.calcInput || ' '; },
+        () => {
+          if (!cogState.calcInput) return;
+          const val = Number(cogState.calcInput);
+          if (val === cogState.calcPrevVal - 7) cogState.scores.calc++;
+          cogState.calcPrevVal = val;
+          cogState.calcInput = '';
+          cogState.calcStep++;
+          if (cogState.calcStep < 5) renderCogCalc(stage);
+          else { cogState.step = 3; renderCogStep(); }
+        }
+      ));
+    }
+
+    /* 4. 数唱 順唱/逆唱 (4点) */
+    function renderCogSpan(stage) {
+      const q = cogState.spanQuestions[cogState.spanIndex];
+      cogState.spanInput = '';
+      stage.innerHTML = `
+        <div class="cog-prompt-box">
+          <p style="font-size:1.1rem;font-weight:900;">問題 ${cogState.spanIndex + 1} / 4：${q.mode}</p>
+          <p class="muted">${q.digits.length}桁の数字が1つずつ表示されます。${q.mode.includes('逆') ? '<strong>後ろから逆の順番</strong>' : '<strong>出てきた順番そのまま</strong>'}で入力してください。</p>
+        </div>
+        <div class="digit-flash-box" id="span-flash-box">準備</div>
+        <div class="btn-row" style="justify-content:center;"><button type="button" class="btn btn-primary" id="btn-span-play">▶ 数字を表示する</button></div>
+        <div id="span-input-area" style="display:none;">
+          <div class="keypad-display" id="span-disp"> </div>
+          <div id="span-pad-host"></div>
+        </div>
+      `;
+      const playSeq = () => {
+        if (cogState.spanTimer) clearTimeout(cogState.spanTimer);
+        document.getElementById('btn-span-play').disabled = true;
+        document.getElementById('span-input-area').style.display = 'none';
+        const box = document.getElementById('span-flash-box');
+        let idx = 0;
+        const stepShow = () => {
+          if (!cogState.active || cogState.step !== 3) return;
+          if (idx < q.digits.length) {
+            box.textContent = q.digits[idx];
+            speakText(q.digits[idx]);
+            cogState.spanTimer = setTimeout(() => {
+              box.textContent = '・';
+              idx++;
+              cogState.spanTimer = setTimeout(stepShow, 300);
+            }, 950);
+          } else {
+            box.textContent = '入力';
+            document.getElementById('btn-span-play').disabled = false;
+            document.getElementById('btn-span-play').textContent = '↺ もう一度見る';
+            document.getElementById('span-input-area').style.display = 'block';
+          }
+        };
+        stepShow();
+      };
+      document.getElementById('btn-span-play').addEventListener('click', playSeq);
+      const padHost = document.getElementById('span-pad-host');
+      padHost.appendChild(buildKeypad(
+        (d) => { if (cogState.spanInput.length < q.digits.length) { cogState.spanInput += d; document.getElementById('span-disp').textContent = cogState.spanInput; } },
+        () => { cogState.spanInput = cogState.spanInput.slice(0, -1); document.getElementById('span-disp').textContent = cogState.spanInput || ' '; },
+        () => {
+          const expected = q.mode.includes('逆') ? q.digits.slice().reverse().join('') : q.digits.join('');
+          if (cogState.spanInput === expected) cogState.scores.span++;
+          cogState.spanIndex++;
+          if (cogState.spanIndex < cogState.spanQuestions.length) renderCogSpan(stage);
+          else { cogState.step = 4; renderCogStep(); }
+        }
+      ));
+    }
+
+    /* 5. 簡易TMT-A 数字1→12早押し (4点) */
+    function renderCogTMT(stage) {
+      cogState.tmtNext = 1; cogState.tmtErrors = 0;
+      const nums = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+      stage.innerHTML = `
+        <div class="cog-prompt-box">
+          <p style="font-size:1.12rem;font-weight:900;">「1 → 2 → 3 → … → 12」の順に、できるだけ速く押してください</p>
+          <p class="muted">次に押す数字：<strong id="tmt-next-label" style="font-size:1.2rem;color:var(--primary);">1</strong> ／ ミス回数：<strong id="tmt-err-label">0</strong> 回</p>
+        </div>
+        <div class="tmt-grid" id="tmt-grid"></div>
+      `;
+      cogState.tmtStartMs = performance.now();
+      const grid = document.getElementById('tmt-grid');
+      nums.forEach(n => {
+        const cell = document.createElement('div'); cell.className = 'tmt-cell';
+        const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'tmt-btn'; btn.textContent = String(n);
+        btn.addEventListener('click', () => {
+          if (btn.classList.contains('done')) return;
+          if (n === cogState.tmtNext) {
+            btn.classList.add('done');
+            cogState.tmtNext++;
+            if (cogState.tmtNext > 12) {
+              const sec = Math.round(((performance.now() - cogState.tmtStartMs) / 1000) * 10) / 10;
+              cogState.tmtSeconds = sec;
+              if (sec <= 25 && cogState.tmtErrors <= 1) cogState.scores.tmt = 4;
+              else if (sec <= 40 && cogState.tmtErrors <= 3) cogState.scores.tmt = 3;
+              else if (sec <= 65) cogState.scores.tmt = 2;
+              else cogState.scores.tmt = 1;
+              cogState.step = 5; renderCogStep();
+            } else {
+              document.getElementById('tmt-next-label').textContent = String(cogState.tmtNext);
+            }
+          } else {
+            cogState.tmtErrors++;
+            document.getElementById('tmt-err-label').textContent = String(cogState.tmtErrors);
+            btn.classList.remove('wrong-shake'); void btn.offsetWidth; btn.classList.add('wrong-shake');
+          }
+        });
+        cell.appendChild(btn); grid.appendChild(cell);
+      });
+    }
+
+    /* 6. 遅延再生（ヒントなし2点／ヒントあり1点・計6点） */
+    function renderCogDelayed(stage) {
+      const picked = new Set();
+      stage.innerHTML = `
+        <div class="cog-prompt-box">
+          <p style="font-size:1.12rem;font-weight:900;">いちばん最初に覚えた「3つの言葉」をすべて選んでください</p>
+          <p class="muted">選択中：<strong id="del-pick-count">0</strong> / 3 個（正解1語につき2点）</p>
+        </div>
+        <div class="word-pick-grid" id="del-pick-grid"></div>
+        <div class="btn-row"><button type="button" class="btn btn-primary btn-block" id="btn-del-submit">この選択で確定する</button></div>
+      `;
+      const grid = document.getElementById('del-pick-grid');
+      cogState.wordChoices.forEach(w => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'word-pick-btn'; b.textContent = w;
+        b.addEventListener('click', () => {
+          if (picked.has(w)) { picked.delete(w); b.classList.remove('picked'); }
+          else if (picked.size < 3) { picked.add(w); b.classList.add('picked'); }
+          document.getElementById('del-pick-count').textContent = picked.size;
+        });
+        grid.appendChild(b);
+      });
+      document.getElementById('btn-del-submit').addEventListener('click', () => {
+        const missed = cogState.wordSet.filter(x => !picked.has(x.word));
+        const freePts = (3 - missed.length) * 2;
+        cogState.scores.delayed = freePts;
+        if (missed.length === 0) { cogState.step = 6; renderCogStep(); return; }
+
+        // 忘れた分だけHDS-R風のカテゴリヒントを提示（各1点）
+        const hintPicks = new Set();
+        stage.innerHTML = `
+          <div class="cog-prompt-box">
+            <p style="font-size:1.1rem;font-weight:900;">💡 ヒントを参考に、残りの言葉を思い出してみましょう</p>
+            <p class="muted">ヒントで正解した場合は1語1点になります。<br>ヒント：<strong>${missed.map(x => `「${x.cat}」`).join('・')}</strong></p>
+          </div>
+          <div class="word-pick-grid" id="hint-pick-grid"></div>
+          <div class="btn-row"><button type="button" class="btn btn-primary btn-block" id="btn-hint-submit">選択して次へ進む</button></div>
+        `;
+        const hGrid = document.getElementById('hint-pick-grid');
+        cogState.wordChoices.forEach(w => {
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'word-pick-btn'; b.textContent = w;
+          if (picked.has(w)) { b.disabled = true; b.style.opacity = '0.4'; }
+          b.addEventListener('click', () => {
+            if (b.disabled) return;
+            if (hintPicks.has(w)) { hintPicks.delete(w); b.classList.remove('picked'); }
+            else if (hintPicks.size < missed.length) { hintPicks.add(w); b.classList.add('picked'); }
+          });
+          hGrid.appendChild(b);
+        });
+        document.getElementById('btn-hint-submit').addEventListener('click', () => {
+          missed.forEach(x => { if (hintPicks.has(x.word)) cogState.scores.delayed += 1; });
+          cogState.step = 6; renderCogStep();
+        });
+      });
+    }
+
+    /* 7. 時計読み (3問 × 1点 = 3点) */
+    function createClockSVG(hour, min) {
+      const cx = 110, cy = 110, r = 98;
+      let ticks = '', nums = '';
+      for (let i = 0; i < 60; i++) {
+        const ang = (i * 6 - 90) * Math.PI / 180;
+        const isHour = i % 5 === 0;
+        const r1 = r - (isHour ? 12 : 6), r2 = r - 2;
+        ticks += `<line x1="${cx + Math.cos(ang) * r1}" y1="${cy + Math.sin(ang) * r1}" x2="${cx + Math.cos(ang) * r2}" y2="${cy + Math.sin(ang) * r2}" stroke="#111" stroke-width="${isHour ? 3 : 1.2}" />`;
+      }
+      for (let h = 1; h <= 12; h++) {
+        const ang = (h * 30 - 90) * Math.PI / 180;
+        nums += `<text x="${cx + Math.cos(ang) * 72}" y="${cy + Math.sin(ang) * 72 + 1}" text-anchor="middle" dominant-baseline="central" font-size="18" font-weight="900" fill="#111">${h}</text>`;
+      }
+      const hAng = (((hour % 12) * 30 + min * 0.5) - 90) * Math.PI / 180;
+      const mAng = (min * 6 - 90) * Math.PI / 180;
+      return `<svg width="220" height="220" viewBox="0 0 220 220" style="display:block;margin:0 auto;">
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="#ffffff" stroke="#111111" stroke-width="4" />
+        ${ticks}${nums}
+        <line x1="${cx}" y1="${cy}" x2="${cx + Math.cos(hAng) * 52}" y2="${cy + Math.sin(hAng) * 52}" stroke="#111111" stroke-width="7" stroke-linecap="round" />
+        <line x1="${cx}" y1="${cy}" x2="${cx + Math.cos(mAng) * 78}" y2="${cy + Math.sin(mAng) * 78}" stroke="#0f52ba" stroke-width="4.5" stroke-linecap="round" />
+        <circle cx="${cx}" cy="${cy}" r="6" fill="#111" />
+      </svg>`;
+    }
+
+    function renderCogClock(stage) {
+      const q = cogState.clockQuestions[cogState.clockIndex];
+      const fmt = (h, m) => `${h}時${String(m).padStart(2, '0')}分`;
+      const correct = fmt(q.h, q.m);
+      const candSet = new Set([correct]);
+      const swappedH = Math.round(q.m / 5) || 12;
+      const swappedM = (q.h % 12) * 5;
+      candSet.add(fmt(swappedH, swappedM));
+      candSet.add(fmt(q.h === 12 ? 1 : q.h + 1, q.m));
+      candSet.add(fmt(q.h, (q.m + 15) % 60));
+      while (candSet.size < 4) candSet.add(fmt(1 + Math.floor(Math.random() * 12), [5, 10, 15, 20, 25, 35, 40, 45, 50][Math.floor(Math.random() * 9)]));
+
+      stage.innerHTML = `
+        <div class="cog-prompt-box">
+          <p style="font-size:1.12rem;font-weight:900;">時計は何時何分を示していますか？（第 ${cogState.clockIndex + 1} / 3問）</p>
+          <p class="muted">短い針＝黒 ／ 長い針＝青</p>
+        </div>
+        <div style="background:#fff;padding:14px;border-radius:16px;border:2px solid #94a3b8;margin:10px 0;">${createClockSVG(q.h, q.m)}</div>
+        <div class="choice-grid" id="clock-choice-grid"></div>
+      `;
+      const grid = document.getElementById('clock-choice-grid');
+      shuffle(Array.from(candSet)).forEach(opt => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'choice-btn'; b.style.fontSize = '1.15rem'; b.textContent = opt;
+        b.addEventListener('click', () => {
+          if (opt === correct) cogState.scores.clock++;
+          cogState.clockIndex++;
+          if (cogState.clockIndex < cogState.clockQuestions.length) renderCogClock(stage);
+          else finishCogTest(false);
+        });
+        grid.appendChild(b);
+      });
+    }
+
+    function evalCogGrade(total) {
+      if (total >= 26) return '良好・標準範囲の目安（26〜30点）';
+      if (total >= 21) return '軽度の変動・お疲れの可能性（21〜25点）※体調の良い日に再チェック';
+      return '専門医への相談を検討する目安（20点以下）';
+    }
+
+    function finishCogTest(aborted) {
+      stopSpeech();
+      if (cogState.spanTimer) clearTimeout(cogState.spanTimer);
+      cogState.active = false;
+      setWakeLock(false);
+      document.getElementById('cog-test-card').style.display = 'none';
+      if (aborted) { document.getElementById('cog-setup-card').style.display = 'block'; return; }
+
+      const s = cogState.scores;
+      const total = s.orientation + s.immediate + s.calc + s.span + s.tmt + s.delayed + s.clock;
+      const prevList = loadHistory(STORAGE_KEY_COG);
+      const prev = prevList.length > 0 ? prevList[0] : null;
+
+      saveHistoryItem(STORAGE_KEY_COG, {
+        id: 'cog_' + Date.now(), date: new Date().toISOString(),
+        totalScore: total, maxScore: 30, domains: { ...s },
+        tmtSeconds: cogState.tmtSeconds, tmtErrors: cogState.tmtErrors
+      });
+
+      document.getElementById('cog-result-card').style.display = 'block';
+      const diffTotal = prev ? total - prev.totalScore : null;
+      const totalBadge = diffTotal === null
+        ? '<div class="diff-badge diff-same">初回の記録です</div>'
+        : (diffTotal === 0 ? `<div class="diff-badge diff-same">前回 ${prev.totalScore}点 と同じ</div>`
+          : (diffTotal > 0 ? `<div class="diff-badge diff-better">前回 ${prev.totalScore}点 → ＋${diffTotal}点 向上</div>`
+            : `<div class="diff-badge diff-worse">前回 ${prev.totalScore}点 → ${diffTotal}点</div>`));
+
+      const tmtDiff = (prev && prev.tmtSeconds) ? Math.round((cogState.tmtSeconds - prev.tmtSeconds) * 10) / 10 : null;
+      const tmtBadge = tmtDiff === null ? '' : (tmtDiff === 0 ? '（前回と同じ）' : (tmtDiff < 0 ? `（前回より ${Math.abs(tmtDiff)}秒 短縮）` : `（前回より ＋${tmtDiff}秒）`));
+
+      document.getElementById('cog-result-summary').innerHTML = `
+        <div class="form-grid">
+          <div class="result-box">
+            <div style="font-weight:900;">総合スコア目安</div>
+            <div class="result-highlight">${total} / 30 点</div>
+            <div class="muted">${evalCogGrade(total)}</div>
+            ${totalBadge}
+          </div>
+          <div class="result-box">
+            <div style="font-weight:900;">数字早押し（1〜12）</div>
+            <div class="result-highlight">${cogState.tmtSeconds} 秒</div>
+            <div class="muted">ミス ${cogState.tmtErrors}回 ${tmtBadge}</div>
+          </div>
+        </div>
+      `;
+
+      const rows = [
+        ['1. 見当識', s.orientation, 5, prev ? prev.domains.orientation : null],
+        ['2. 即時記憶', s.immediate, 3, prev ? prev.domains.immediate : null],
+        ['3. 計算（100−7）', s.calc, 5, prev ? prev.domains.calc : null],
+        ['4. 数唱（順唱・逆唱）', s.span, 4, prev ? prev.domains.span : null],
+        ['5. 注意・処理速度', s.tmt, 4, prev ? prev.domains.tmt : null],
+        ['6. 遅延再生（ヒント含む）', s.delayed, 6, prev ? prev.domains.delayed : null],
+        ['7. 時計読み', s.clock, 3, prev ? prev.domains.clock : null]
+      ];
+      let html = '<table><thead><tr><th>項目</th><th>今回</th><th>配点</th><th>前回との比較</th></tr></thead><tbody>';
+      rows.forEach(([name, val, max, pVal]) => {
+        const cmp = pVal === null ? '—' : (val - pVal === 0 ? `同じ（${pVal}点）` : (val - pVal > 0 ? `+${val - pVal}（前回 ${pVal}点）` : `${val - pVal}（前回 ${pVal}点）`));
+        html += `<tr><td><strong>${name}</strong></td><td><strong>${val}</strong></td><td>${max}</td><td>${cmp}</td></tr>`;
+      });
+      document.getElementById('cog-result-detail').innerHTML = html + '</tbody></table>';
+    }
+
+    document.getElementById('btn-start-cog').addEventListener('click', startCogTest);
+    document.getElementById('btn-abort-cog').addEventListener('click', () => { if (confirm('認知機能テストを中止しますか？')) finishCogTest(true); });
+    document.getElementById('btn-retry-cog').addEventListener('click', () => {
+      document.getElementById('cog-result-card').style.display = 'none';
+      document.getElementById('cog-setup-card').style.display = 'block';
+    });
+
+    /* ============================================================
+       7. 履歴・前回比較タブ
+       ============================================================ */
+    let selectedHistHearingRecord = null;
+
+    function switchHistorySubTab(type) {
+      ['vision', 'hearing', 'color', 'cog'].forEach(t => {
+        document.getElementById(`hist-tab-${t}`).classList.toggle('selected', t === type);
+        document.getElementById(`history-${t}-area`).style.display = t === type ? 'block' : 'none';
+      });
+    }
+
+    ['vision', 'hearing', 'color', 'cog'].forEach(t => {
+      document.getElementById(`hist-tab-${t}`).addEventListener('click', () => { switchHistorySubTab(t); renderHistoryPanel(); });
+    });
+
+    function renderHistoryPanel() {
+      updateLocalCounters();
+      renderVisionHistory();
+      renderHearingHistory();
+      renderColorHistory();
+      renderCogHistory();
+    }
+
+    function renderVisionHistory() {
+      const list = loadHistory(STORAGE_KEY_VISION);
+      const compEl = document.getElementById('history-vision-compare'), listEl = document.getElementById('history-vision-list');
+      if (!list.length) { compEl.innerHTML = ''; listEl.innerHTML = '<p class="muted">まだ視力検査の履歴がありません。</p>'; return; }
+      const latest = list[0], older = list.slice(1);
+      let compHtml = `<h3>最新の比較（${formatDateTime(latest.date)}）</h3><div class="form-grid">`;
+      Object.keys(latest.results || {}).forEach(eye => {
+        const prev = findPreviousEyeValue(older, eye);
+        compHtml += `<div class="result-box"><div style="font-weight:900;">${eye}</div><div class="result-highlight">${formatAcuityVal(latest.results[eye])}</div>${buildVisionDiffBadge(latest.results[eye], prev ? prev.val : undefined, prev ? prev.date : null)}</div>`;
+      });
+      compEl.innerHTML = compHtml + '</div>';
+      listEl.innerHTML = '<h3>過去の記録一覧</h3>' + list.map((rec, idx) => `
+        <div class="history-item">
+          <div class="history-head"><span class="history-date">${idx === 0 ? '🆕 ' : ''}${formatDateTime(rec.date)}</span><span class="muted">距離 ${rec.distanceCm}cm・${rec.dirCount}方向</span></div>
+          <div style="font-size:1.05rem;margin-bottom:10px;">${Object.entries(rec.results || {}).map(([e, v]) => `<strong>${e}：${formatAcuityVal(v)}</strong>`).join(' ／ ')}</div>
+          <button type="button" class="btn btn-outline" style="min-height:46px;padding:8px 14px;font-size:0.86rem;" onclick="deleteSingleHistory('vision','${rec.id}')">この記録を削除</button>
+        </div>`).join('');
+    }
+
+    function renderHearingHistory() {
+      const list = loadHistory(STORAGE_KEY_HEARING);
+      const compEl = document.getElementById('history-hearing-compare'), listEl = document.getElementById('history-hearing-list'), boxEl = document.getElementById('history-audiogram-box');
+      if (!list.length) { compEl.innerHTML = ''; boxEl.style.display = 'none'; listEl.innerHTML = '<p class="muted">まだ聴力検査の履歴がありません。</p>'; return; }
+      const latest = list[0], prev = list[1] || null;
+      compEl.innerHTML = `<h3>最新と前回の比較（${formatDateTime(latest.date)}）</h3><div class="form-grid">
+        <div class="result-box" style="border-color:var(--right-ear);"><div style="font-weight:900;color:var(--right-ear);">右耳 (R ○) 4分法平均</div><div class="result-highlight" style="color:var(--right-ear);">${latest.avgR !== null ? latest.avgR.toFixed(1) + ' dB' : '—'}</div>${buildHearingDiffBadge(latest.avgR, prev ? prev.avgR : null)}</div>
+        <div class="result-box" style="border-color:var(--left-ear);"><div style="font-weight:900;color:var(--left-ear);">左耳 (L ×) 4分法平均</div><div class="result-highlight" style="color:var(--left-ear);">${latest.avgL !== null ? latest.avgL.toFixed(1) + ' dB' : '—'}</div>${buildHearingDiffBadge(latest.avgL, prev ? prev.avgL : null)}</div>
+      </div>`;
+      showHistoryAudiogramByIndex(0);
+      listEl.innerHTML = '<h3>過去の記録一覧</h3>' + list.map((rec, idx) => `
+        <div class="history-item">
+          <div class="history-head"><span class="history-date">${idx === 0 ? '🆕 ' : ''}${formatDateTime(rec.date)}</span><span class="muted">右：${rec.avgR !== null ? rec.avgR.toFixed(1) + 'dB' : '一部'} ／ 左：${rec.avgL !== null ? rec.avgL.toFixed(1) + 'dB' : '一部'}</span></div>
+          <div class="btn-row" style="margin-top:6px;">
+            <button type="button" class="btn btn-primary" style="min-height:48px;padding:8px 16px;font-size:0.86rem;" onclick="showHistoryAudiogramByIndex(${idx})">📈 オージオグラム表示</button>
+            <button type="button" class="btn btn-outline" style="min-height:48px;padding:8px 14px;font-size:0.86rem;" onclick="deleteSingleHistory('hearing','${rec.id}')">削除</button>
+          </div>
+        </div>`).join('');
+    }
+
+    function renderColorHistory() {
+      const list = loadHistory(STORAGE_KEY_COLOR);
+      const compEl = document.getElementById('history-color-compare'), listEl = document.getElementById('history-color-list');
+      if (!list.length) { compEl.innerHTML = ''; listEl.innerHTML = '<p class="muted">まだ色覚チェックの履歴がありません。</p>'; return; }
+      const latest = list[0], prev = list[1] || null;
+      compEl.innerHTML = `<h3>最新の記録（${formatDateTime(latest.date)}）</h3><div class="result-box"><div style="font-weight:900;">${latest.summary}</div><div class="muted" style="margin-top:6px;">${latest.rgTotal > 0 ? `赤緑 ${latest.rgCorrect}/${latest.rgTotal} ` : ''}${latest.byTotal > 0 ? `｜ 青黄 ${latest.byCorrect}/${latest.byTotal} ` : ''}${latest.d15Error !== null ? `｜ 色相誤差 ${latest.d15Error}` : ''}${prev ? `<br>前回（${formatDateTime(prev.date).slice(5, 10)}）：${prev.summary}` : ''}</div></div>`;
+      listEl.innerHTML = '<h3>過去の記録一覧</h3>' + list.map((rec, idx) => `
+        <div class="history-item">
+          <div class="history-head"><span class="history-date">${idx === 0 ? '🆕 ' : ''}${formatDateTime(rec.date)}</span><span class="muted">${rec.rgTotal > 0 ? `赤緑 ${rec.rgCorrect}/${rec.rgTotal} ` : ''}${rec.byTotal > 0 ? `青黄 ${rec.byCorrect}/${rec.byTotal} ` : ''}${rec.d15Error !== null ? `誤差 ${rec.d15Error}` : ''}</span></div>
+          <div style="margin-bottom:10px;font-weight:700;">${rec.summary}</div>
+          <button type="button" class="btn btn-outline" style="min-height:46px;padding:8px 14px;font-size:0.86rem;" onclick="deleteSingleHistory('color','${rec.id}')">この記録を削除</button>
+        </div>`).join('');
+    }
+
+    function renderCogHistory() {
+      const list = loadHistory(STORAGE_KEY_COG);
+      const compEl = document.getElementById('history-cog-compare'), listEl = document.getElementById('history-cog-list');
+      if (!list.length) { compEl.innerHTML = ''; listEl.innerHTML = '<p class="muted">まだ認知機能テストの履歴がありません。</p>'; return; }
+      const latest = list[0], prev = list[1] || null;
+      const diff = prev ? latest.totalScore - prev.totalScore : null;
+      const badge = diff === null ? '<div class="diff-badge diff-same">初回記録</div>' : (diff === 0 ? `<div class="diff-badge diff-same">前回 ${prev.totalScore}点 と同じ</div>` : (diff > 0 ? `<div class="diff-badge diff-better">前回比 ＋${diff}点</div>` : `<div class="diff-badge diff-worse">前回比 ${diff}点</div>`));
+      compEl.innerHTML = `<h3>最新と前回の比較（${formatDateTime(latest.date)}）</h3><div class="form-grid">
+        <div class="result-box"><div style="font-weight:900;">総合スコア</div><div class="result-highlight">${latest.totalScore} / 30 点</div>${badge}</div>
+        <div class="result-box"><div style="font-weight:900;">数字早押し（1〜12）</div><div class="result-highlight">${latest.tmtSeconds} 秒</div><div class="muted">ミス ${latest.tmtErrors}回${prev ? `（前回 ${prev.tmtSeconds}秒）` : ''}</div></div>
+      </div>`;
+      listEl.innerHTML = '<h3>過去の記録一覧</h3>' + list.map((rec, idx) => `
+        <div class="history-item">
+          <div class="history-head"><span class="history-date">${idx === 0 ? '🆕 ' : ''}${formatDateTime(rec.date)}</span><span class="muted">早押し ${rec.tmtSeconds}秒（ミス${rec.tmtErrors}）</span></div>
+          <div style="font-size:1.08rem;font-weight:900;margin-bottom:8px;">総合 ${rec.totalScore} / 30 点</div>
+          <div class="muted" style="margin-bottom:10px;">見当識${rec.domains.orientation}/5 ・ 即時${rec.domains.immediate}/3 ・ 計算${rec.domains.calc}/5 ・ 数唱${rec.domains.span}/4 ・ 注意${rec.domains.tmt}/4 ・ 遅延${rec.domains.delayed}/6 ・ 時計${rec.domains.clock}/3</div>
+          <button type="button" class="btn btn-outline" style="min-height:46px;padding:8px 14px;font-size:0.86rem;" onclick="deleteSingleHistory('cog','${rec.id}')">この記録を削除</button>
+        </div>`).join('');
+    }
+
+    window.showHistoryAudiogramByIndex = function(idx) {
+      const list = loadHistory(STORAGE_KEY_HEARING), rec = list[idx];
+      if (!rec) return;
+      selectedHistHearingRecord = rec; const prevRec = list[idx + 1] || null;
+      document.getElementById('history-audiogram-box').style.display = 'block';
+      document.getElementById('history-audiogram-title').textContent = `オージオグラム：${formatDateTime(rec.date)}` + (prevRec ? `（薄線：前回 ${formatDateTime(prevRec.date)}）` : '');
+      drawAudiogramToCanvas(document.getElementById('history-audiogram-canvas'), rec.heardMap, prevRec ? prevRec.heardMap : null, `純音オージオグラム (${formatDateTime(rec.date)})`);
+    };
+
+    window.deleteSingleHistory = function(type, id) {
+      if (!confirm('この検査記録を削除してもよろしいですか？')) return;
+      const keyMap = { vision: STORAGE_KEY_VISION, hearing: STORAGE_KEY_HEARING, color: STORAGE_KEY_COLOR, cog: STORAGE_KEY_COG };
+      localStorage.setItem(keyMap[type], JSON.stringify(loadHistory(keyMap[type]).filter(i => i.id !== id)));
+      renderHistoryPanel();
+    };
+
+    document.getElementById('btn-clear-vision-hist').addEventListener('click', () => { if (confirm('視力履歴をすべて削除しますか？')) { localStorage.removeItem(STORAGE_KEY_VISION); renderHistoryPanel(); } });
+    document.getElementById('btn-clear-hearing-hist').addEventListener('click', () => { if (confirm('聴力履歴をすべて削除しますか？')) { localStorage.removeItem(STORAGE_KEY_HEARING); renderHistoryPanel(); } });
+    document.getElementById('btn-clear-color-hist').addEventListener('click', () => { if (confirm('色覚履歴をすべて削除しますか？')) { localStorage.removeItem(STORAGE_KEY_COLOR); renderHistoryPanel(); } });
+    document.getElementById('btn-clear-cog-hist').addEventListener('click', () => { if (confirm('認知機能履歴をすべて削除しますか？')) { localStorage.removeItem(STORAGE_KEY_COG); renderHistoryPanel(); } });
+    document.getElementById('btn-download-hist-audiogram').addEventListener('click', () => {
+      const d = selectedHistHearingRecord ? selectedHistHearingRecord.date.slice(0, 10) : 'history';
+      const link = document.createElement('a'); link.download = `audiogram_${d}.png`;
+      link.href = document.getElementById('history-audiogram-canvas').toDataURL('image/png'); link.click();
+    });
+
+    /* ============================================================
+       8. キーボード操作サポート（視力・聴力）
+       ============================================================ */
+    window.addEventListener('keydown', (e) => {
+      if (visionState.active) {
+        const keyMap = { ArrowRight: 0, ArrowDown: 90, ArrowLeft: 180, ArrowUp: 270, ' ': -1 };
+        if (e.key in keyMap) { e.preventDefault(); handleVisionAnswer(keyMap[e.key]); }
+      } else if (hearingState.active && (e.key === ' ' || e.key === 'Enter')) {
+        e.preventDefault(); handleHeardClick();
+      }
+    });
+
+    // 初期化
+    initGrayscaleBar();
+    initAmbientSensor();
+    applyBrightness();
+    updateLocalCounters();
+  </script>
+
+  <!-- アクセス集計カウンター -->
+  <script src="https://j3s-game-launcher.netlify.app/tracker.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+.env
+.env.*
+*.bat
+*.ps1
+*.bak
+*.tmp
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+.netlify/
+node_modules/
